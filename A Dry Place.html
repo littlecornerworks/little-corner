@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#131f27">
+<meta name="description" content="A Dry Place, a silent animated short about a small act of shelter.">
+<title>A Dry Place | A Little Corner</title>
+<style>
+  :root {
+    color-scheme: dark;
+    background: #131f27;
+    color: #f3eadb;
+    --muted: #becac6;
+    --gold: #efc886;
+    --line: #9eb4b94f;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-width: 290px;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 68% 0, #35464a, transparent 53%), #131f27;
+    font: 16px/1.6 system-ui, sans-serif;
+  }
+  main { width: min(1010px, calc(100% - 64px)); margin: 0 auto; padding: 22px 0 34px; }
+  a { color: var(--gold); text-underline-offset: .23em; }
+  a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 4px;
+  }
+  .top, .heading, .controls { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+  .top { padding-bottom: 11px; border-bottom: 1px solid var(--line); font-size: .79rem; }
+  .top a { color: var(--muted); }
+  .heading { margin: 14px 0 15px; align-items: baseline; }
+  h1 { margin: 0; font: 400 clamp(2.85rem, 6vw, 5.2rem)/1.04 var(--serif); letter-spacing: -.075em; }
+  h1 em { font-weight: 400; color: var(--gold); }
+  p { margin: 0; }
+  .format { color: var(--muted); flex: 0 0 auto; font-size: .82rem; }
+  .player { overflow: hidden; border: 1px solid #617176; background: #10191f; box-shadow: 0 17px 45px #060e1654; }
+  .frame { aspect-ratio: 16 / 9; background: #0e1c26; }
+  canvas { display: block; width: 100%; height: auto; }
+  .controls { padding: 9px 13px; border-top: 1px solid var(--line); }
+  button {
+    font: inherit;
+    min-width: 78px;
+    padding: 4px 11px;
+    border: 1px solid #c79d63;
+    border-radius: 4px;
+    background: #f0c98e;
+    color: #1f2626;
+    font-size: .88rem;
+    cursor: pointer;
+  }
+  button:hover:enabled { background: #ffe2ae; }
+  button:disabled { opacity: .7; cursor: default; }
+  input[type="range"] { flex: 1 1 120px; min-width: 0; margin: 0; accent-color: var(--gold); cursor: pointer; }
+  .time { font-size: .82rem; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+  details { max-width: 65ch; margin-top: 13px; color: var(--muted); font-size: .83rem; }
+  summary { cursor: pointer; width: fit-content; }
+  details p { margin: 7px 0 0; }
+  [hidden] { display: none !important; }
+  @media (max-width: 550px) {
+    main { width: calc(100% - 24px); padding-top: 14px; }
+    .heading { flex-wrap: wrap; gap: 1px 14px; margin: 12px 0; }
+    .controls { gap: 11px; padding: 7px 9px; }
+    button { min-width: 58px; padding: 4px 7px; }
+    .time { font-size: .75rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><a href="index.html">← A Little Corner</a></header>
+  <div class="heading">
+    <h1>A Dry <em>Place</em></h1>
+    <p class="format">A silent animated short</p>
+  </div>
+  <section class="player" aria-label="Film player">
+    <div class="frame">
+      <canvas id="film" width="1200" height="675" role="img"
+        aria-label="An animated rainy street at night">
+        This film requires a browser with canvas support. A scene description follows the player.
+      </canvas>
+    </div>
+    <div class="controls">
+      <button id="play" type="button" disabled>Play</button>
+      <input id="seek" type="range" min="0" max="34" value="0" step=".1" aria-label="Film position" disabled>
+      <p class="time" id="time">0:00 / 0:34</p>
+    </div>
+  </section>
+  <p id="unavailable" hidden>The film player couldn’t start on this browser.</p>
+  <noscript><p>Enable JavaScript to play the film or read the scene description below.</p></noscript>
+  <details>
+    <summary>Scene description</summary>
+    <p>Rain falls outside a closed bookshop. A passer-by with a yellow umbrella stops beside a bench and notices a bird hopping through puddles. The passer-by props the open umbrella against the end of the bench and walks on into the rain. The bird hops underneath. A second bird joins it as rain keeps falling around them.</p>
+  </details>
+</main>
+<script>
+"use strict";
+
+const canvas = document.getElementById("film");
+const context = canvas.getContext("2d");
+const playButton = document.getElementById("play");
+const seek = document.getElementById("seek");
+const timeLabel = document.getElementById("time");
+const W = canvas.width;
+const H = canvas.height;
+const LENGTH = Number(seek.max);
+const STOP = 684;
+const GROUND = 486;
+const TAU = Math.PI * 2;
+const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const progress = (at, start, end) => clamp((at - start) / (end - start), 0, 1);
+const ease = t => t * t * (3 - 2 * t);
+const phase = (at, start, end) => ease(progress(at, start, end));
+const mod = (x, period) => ((x % period) + period) % period;
+
+function randomSource(seed) {
+  let state = seed;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+
+function makeLayer() {
+  const layer = document.createElement("canvas");
+  layer.width = W;
+  layer.height = H;
+  return layer;
+}
+
+function line(ctx, points, stroke, width = 1) {
+  ctx.beginPath();
+  ctx.moveTo(...points[0]);
+  for (const point of points.slice(1)) ctx.lineTo(...point);
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function polygon(ctx, points, fill, stroke, width = 1) {
+  ctx.beginPath();
+  ctx.moveTo(...points[0]);
+  for (const point of points.slice(1)) ctx.lineTo(...point);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+}
+
+function oval(ctx, x, y, rx, ry, fill, stroke, width = 1, angle = 0) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, angle, 0, TAU);
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+}
+
+function rect(ctx, x, y, w, h, fill, stroke) {
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fillRect(x, y, w, h);
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.strokeRect(x, y, w, h);
+  }
+}
+
+function wash(ctx, x, y, rx, ry, middle, outside) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(rx, ry);
+  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  glow.addColorStop(0, middle);
+  glow.addColorStop(1, outside);
+  rect(ctx, -1, -1, 2, 2, glow);
+  ctx.restore();
+}
+
+function arch(ctx, x, y, w, h) {
+  ctx.beginPath();
+  ctx.moveTo(x, y + h);
+  ctx.lineTo(x, y + 34);
+  ctx.quadraticCurveTo(x + w * .5, y - 33, x + w, y + 34);
+  ctx.lineTo(x + w, y + h);
+  ctx.closePath();
+}
+
+function shadowWindows(ctx) {
+  const windows = [
+    [35, 83, 91, 135], [159, 126, 91, 133], [41, 254, 89, 143], [167, 274, 81, 148],
+    [885, 75, 58, 112], [967, 91, 58, 108], [1058, 118, 59, 110], [1139, 127, 60, 110],
+  ];
+  windows.forEach(([x, y, w, h], index) => {
+    const warm = index === 1 || index === 6;
+    rect(ctx, x - 5, y - 4, w + 10, h + 8, "#233945");
+    rect(ctx, x, y, w, h, warm ? "#8b6656" : "#182c39", "#4b5c62");
+    if (warm) {
+      rect(ctx, x + 5, y + 5, w - 10, h - 10, "#ad7b55");
+      polygon(ctx, [[x+8,y+5],[x+23,y+5],[x+31,y+h],[x+8,y+h]], "#84615e");
+      polygon(ctx, [[x+w-7,y+6],[x+w-26,y+6],[x+w-31,y+h],[x+w-7,y+h]], "#84615e");
+    }
+    line(ctx, [[x + w / 2, y + 1], [x + w / 2, y + h]], "#263a46", 2);
+    line(ctx, [[x, y + h * .53], [x + w, y + h * .53]], "#263a46", 2);
+    rect(ctx, x - 8, y + h, w + 16, 5, "#4c5f65");
+  });
+}
+
+function bookshop(ctx) {
+  rect(ctx, 282, 89, 531, 359, "#3c4e51");
+  rect(ctx, 290, 126, 516, 303, "#273d45");
+  rect(ctx, 294, 130, 506, 287, "#324a4d", "#60746f");
+  line(ctx, [[279, 119], [818, 119]], "#5d706b", 5);
+  line(ctx, [[285, 116], [810, 116]], "#9a9982", 1.4);
+  arch(ctx, 309, 145, 476, 238);
+  ctx.fillStyle = "#182c32";
+  ctx.fill();
+  ctx.strokeStyle = "#778076";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.save();
+  arch(ctx, 320, 153, 454, 222);
+  ctx.clip();
+  const glass = ctx.createLinearGradient(0, 150, 0, 391);
+  glass.addColorStop(0, "#664f49");
+  glass.addColorStop(.51, "#9d7657");
+  glass.addColorStop(1, "#604a41");
+  rect(ctx, 320, 153, 454, 222, glass);
+  wash(ctx, 456, 215, 187, 157, "#ffe199b0", "#f0aa5500");
+  wash(ctx, 656, 237, 160, 124, "#f5b477aa", "#f0aa5500");
+  const books = randomSource(814);
+  const covers = ["#504a43", "#6a594b", "#af8a65", "#b36953", "#7d8069", "#d0a876", "#75545a"];
+  for (const shelf of [248, 303, 360]) {
+    rect(ctx, 328, shelf, 437, 4, "#554740");
+    for (let x = 330; x < 763;) {
+      const width = 6 + 8 * books();
+      const height = 13 + 19 * books();
+      const color = covers[Math.floor(books() * covers.length)];
+      if (books() > .17) {
+        rect(ctx, x, shelf - height, width, height, color);
+        line(ctx, [[x + 2, shelf - height + 5], [x + width - 2, shelf - height + 5]], "#bea58282");
+      }
+      x += width + 1.2;
+    }
+  }
+  polygon(ctx, [[386,157],[412,158],[321,309],[321,265]], "#fff4d21c");
+  polygon(ctx, [[586,156],[620,157],[504,375],[481,375]], "#fff4d216");
+  polygon(ctx, [[739,154],[762,158],[668,375],[656,375]], "#fff4d216");
+  ctx.restore();
+  for (const x of [427, 547, 667]) {
+    rect(ctx, x - 2, 162, 5, 216, "#304448");
+    rect(ctx, x + 3, 170, 1.5, 192, "#8d8670");
+  }
+  rect(ctx, 317, 203, 462, 5, "#33474a");
+  rect(ctx, 310, 376, 475, 8, "#69756c");
+  rect(ctx, 314, 387, 466, 26, "#2a4147", "#566965");
+  rect(ctx, 299, 416, 498, 12, "#1f333c");
+}
+
+function backdrop() {
+  const layer = makeLayer();
+  const ctx = layer.getContext("2d");
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#1b2b39");
+  sky.addColorStop(.65, "#334b55");
+  sky.addColorStop(1, "#101c28");
+  rect(ctx, 0, 0, W, H, sky);
+  polygon(ctx, [[0,0],[150,0],[264,44],[277,85],[471,71],[533,45],[813,47],[866,16],
+    [952,16],[1015,58],[1200,80],[1200,456],[0,456]], "#293f4b");
+  rect(ctx, 0, 53, 274, 395, "#2e4450");
+  rect(ctx, 829, 67, 371, 381, "#304853");
+  polygon(ctx, [[0,64],[122,32],[276,86],[267,94],[134,63],[0,94]], "#202f3b");
+  polygon(ctx, [[824,43],[957,38],[1016,55],[1200,84],[1200,102],[1018,74],[952,60],[824,74]], "#263844");
+  for (let y = 93; y < 446; y += 18) {
+    line(ctx, [[0, y], [271, y + 13]], "#75827f29");
+    line(ctx, [[826, y], [1200, y + 17]], "#72877f33");
+    for (let x = (y % 36 ? 21 : 0); x < 271; x += 38) {
+      line(ctx, [[x, y + x / 21], [x, y + 17 + x / 21]], "#82908b1e");
+    }
+    for (let x = 826 + (y % 36 ? 16 : 0); x < 1200; x += 45) {
+      line(ctx, [[x,y+(x-826)/22],[x,y+17+(x-826)/22]], "#82908b24");
+    }
+  }
+  for (const y of [236, 426]) {
+    polygon(ctx, [[0,y],[272,y+15],[828,y+1],[1200,y+23],[1200,y+27],
+      [826,y+6],[272,y+21],[0,y+7]], "#64776f");
+  }
+  shadowWindows(ctx);
+  bookshop(ctx);
+  arch(ctx, 943, 244, 154, 203);
+  ctx.fillStyle = "#1f303a";
+  ctx.fill();
+  ctx.strokeStyle = "#53656a";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  arch(ctx, 953, 254, 134, 193);
+  ctx.strokeStyle = "#6b7773";
+  ctx.stroke();
+  line(ctx, [[1019, 254], [1019, 442]], "#344853", 2);
+  rect(ctx, 1052, 372, 5, 16, "#758072");
+  polygon(ctx, [[0,450],[357,438],[786,438],[1200,464],[1200,675],[0,675]], "#293d49");
+  polygon(ctx, [[0,479],[360,452],[794,455],[1200,487],[1200,494],[797,463],[360,459],[0,489]], "#6b7773");
+  const road = ctx.createLinearGradient(0, 456, 0, H);
+  road.addColorStop(0, "#40545e");
+  road.addColorStop(.41, "#30444f");
+  road.addColorStop(1, "#172732");
+  rect(ctx, 0, 495, W, H - 495, road);
+  for (const y of [488, 509, 537, 573, 620, 670]) {
+    line(ctx, [[0,y+12],[385,y-7],[791,y-8],[1200,y+12]], "#9aaba352");
+  }
+  for (const x of [-230, -20, 178, 376, 564, 770, 970, 1182, 1390]) {
+    line(ctx, [[(x + 600) / 2, 458], [x, H]], "#92a9ad38");
+  }
+  oval(ctx, 214, 542, 126, 23, "#172b38a0", "#66838a66");
+  oval(ctx, 834, 570, 146, 20, "#162a35aa", "#6e919666");
+  oval(ctx, 595, 626, 223, 27, "#15283594", "#71878a62");
+  wash(ctx, 524, 519, 266, 91, "#e1a2664e", "#d88c5100");
+  wash(ctx, 674, 563, 173, 101, "#edac6b23", "#e79a5300");
+  wash(ctx, 181, 506, 99, 55, "#efb87724", "#eeaf6300");
+  const grit = randomSource(702);
+  for (let n = 0; n < 7800; n++) {
+    const x = grit() * W;
+    const y = grit() * H;
+    ctx.globalAlpha = .025 + grit() * .06;
+    rect(ctx, x, y, .65 + grit() * 1.1, .72, n % 3 ? "#ebc7a2" : "#090d15");
+  }
+  ctx.globalAlpha = 1;
+  return layer;
+}
+
+function bench(ctx) {
+  oval(ctx, 625, 481, 139, 14, "#101e29a5");
+  const wood = ["#554742", "#67534a", "#584849"];
+  const lines = [[512, 363, 734], [510, 377, 736], [508, 391, 739]];
+  lines.forEach(([left, y, right], index) => {
+    rect(ctx, left, y, right-left, 11, wood[index], "#26363c");
+    line(ctx, [[left + 2, y + 2], [right - 2, y + 2]], "#aa88716b");
+  });
+  polygon(ctx, [[511,408],[733,408],[751,417],[493,417]], "#776054", "#37454a");
+  rect(ctx, 493, 417, 258, 8, "#453b39", "#283944");
+  for (const x of [527, 716]) {
+    line(ctx, [[x, 366],[x-8,423],[x-13,466],[x+5,466]], "#243947", 5);
+    line(ctx, [[x+2,426],[x+11,472],[x+24,472]], "#263a46", 5);
+  }
+}
+
+function umbrellaPose(time, walker) {
+  const lower = phase(time, 11.15, 15.05);
+  const swing = Math.sin(walker.stride) * 2;
+  const carry = time < 11.15 ? swing : 0;
+  return {
+    x: lerp(walker.x + 31, 750, lower),
+    y: lerp(204 + carry, 343, lower),
+    angle: lerp(-.066 + carry * .007, -.172, lower),
+  };
+}
+
+function grip(umbrella) {
+  return {
+    x: umbrella.x - Math.sin(umbrella.angle) * 121,
+    y: umbrella.y + Math.cos(umbrella.angle) * 121,
+  };
+}
+
+function drawUmbrella(ctx, pose) {
+  ctx.save();
+  ctx.translate(pose.x, pose.y);
+  ctx.rotate(pose.angle);
+  line(ctx, [[0, 2],[0, 128]], "#27313a", 4);
+  line(ctx, [[-1, 16],[-1, 119]], "#b9a884", 1.4);
+  ctx.beginPath();
+  ctx.moveTo(0,124);
+  ctx.lineTo(0,131);
+  ctx.bezierCurveTo(0,141,15,142,15,132);
+  ctx.strokeStyle = "#30353a";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  const gold = ctx.createLinearGradient(-90, 0, 40, 62);
+  gold.addColorStop(0, "#e0a659");
+  gold.addColorStop(.55, "#f1bd76");
+  gold.addColorStop(1, "#a96949");
+  ctx.beginPath();
+  ctx.moveTo(-104,58);
+  ctx.bezierCurveTo(-86,22,-45,1,0,0);
+  ctx.bezierCurveTo(46,0,87,23,104,58);
+  ctx.quadraticCurveTo(78,47,51,59);
+  ctx.quadraticCurveTo(24,49,0,62);
+  ctx.quadraticCurveTo(-24,50,-52,59);
+  ctx.quadraticCurveTo(-78,48,-104,58);
+  ctx.closePath();
+  ctx.fillStyle = gold;
+  ctx.fill();
+  ctx.strokeStyle = "#493c40";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  for (const x of [-52, 0, 51]) {
+    ctx.beginPath();
+    ctx.moveTo(0,1);
+    ctx.quadraticCurveTo(x * .72, 22, x, x === 0 ? 59 : 57);
+    ctx.strokeStyle = "#956548ab";
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(-96,48);
+  ctx.bezierCurveTo(-74,17,-37,5,-4,4);
+  ctx.strokeStyle = "#ffe1a0b0";
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  rect(ctx, -1.5, -4, 3, 6, "#665044");
+  ctx.restore();
+}
+
+function walkerPose(time) {
+  const arriving = phase(time, 2.1, 8.6);
+  const leaving = phase(time, 16.65, 24.7);
+  const walking = (time > 2.1 && time < 8.6) || (time > 16.65 && time < 24.7);
+  const x = lerp(-145, STOP, arriving) + (1340 - STOP) * leaving;
+  const fold = phase(time, 11.1, 14.15) * (1 - phase(time, 15.1, 16.3));
+  const stride = x / 111 * TAU;
+  const motion = walking
+    ? Math.max(Math.sin(progress(time, 2.1, 8.6) * Math.PI),
+      Math.sin(progress(time, 16.65, 24.7) * Math.PI))
+    : 0;
+  return { x, stride, fold, motion, y: GROUND };
+}
+
+function person(ctx, state, umbrella, time) {
+  if (state.x < -140 || state.x > 1320) return;
+  const { x, y, fold, stride, motion } = state;
+  const bob = Math.sin(stride * 2) * 3 * motion;
+  const lowered = 43 * fold + bob;
+  oval(ctx, x - 1, y + 1, 52, 11, "#0b18220f", "#17263041");
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  for (const side of [-1, 1]) {
+    const step = Math.sin(stride) * 38 * motion * side;
+    const lift = Math.max(0, Math.cos(stride) * side) * 18 * motion;
+    const foot = 9 * side + step;
+    const knee = lerp(4, foot, .52) + 24 * fold + 7 * lift / 18;
+    const pants = side === 1 ? "#283849" : "#1d2c3a";
+    line(ctx, [[side * 12,-94+lowered],[knee,-52+27*fold],[foot,-7-lift]], pants, 16);
+    polygon(ctx, [[foot-8,-10-lift],[foot+7,-9-lift],[foot+19,-4-lift],
+      [foot+21,-lift],[foot-10,-lift]], "#1b2935");
+    line(ctx, [[foot-6,-1-lift],[foot+16,-1-lift]], "#586260", 1.5);
+  }
+  ctx.translate(30 * fold, lowered);
+  const coat = ctx.createLinearGradient(-44, -169, 45, -93);
+  coat.addColorStop(0, "#5a6668");
+  coat.addColorStop(1, "#394d58");
+  ctx.beginPath();
+  ctx.moveTo(-17,-177);
+  ctx.quadraticCurveTo(-39,-164,-42,-137);
+  ctx.lineTo(-42 + 7 * motion, -91);
+  ctx.quadraticCurveTo(-9,-81,35,-93);
+  ctx.lineTo(26,-153);
+  ctx.quadraticCurveTo(19,-171,8,-177);
+  ctx.closePath();
+  ctx.fillStyle = coat;
+  ctx.fill();
+  ctx.strokeStyle = "#23343f";
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  line(ctx, [[-30,-161],[-32,-132],[-37,-99]], "#87908982", 1.35);
+  line(ctx, [[20,-120],[28,-108],[32,-111]], "#a0927e92", 1.3);
+  ctx.save();
+  const glance = phase(time, 8.8, 9.5) * (1 - phase(time, 10.95, 12.25));
+  ctx.translate(fold * 14, -201);
+  ctx.rotate(.17 * glance + .09 * fold);
+  ctx.translate(0, 201);
+  polygon(ctx, [[-16,-191],[15,-192],[20,-179],[11,-169],[-19,-171]], "#ad6856", "#5a4446");
+  polygon(ctx, [[-16,-176],[-35,-170],[-38-motion*10,-149],[-18,-158],[-9,-175]], "#a05b50");
+  oval(ctx, 4, -203, 25, 28, "#344750", "#263745", 2);
+  polygon(ctx, [[-8,-220],[8,-225],[24,-216],[25,-207],[33,-197],[25,-193],[22,-183],[8,-181],[-3,-187]],
+    "#bb8973");
+  polygon(ctx, [[-24,-205],[-21,-226],[-8,-236],[12,-237],[29,-228],[31,-219],[-10,-210]], "#4d6061", "#273b45", 2);
+  line(ctx, [[-17,-226],[-5,-231],[12,-231]], "#879385", 1.4);
+  line(ctx, [[23,-207],[26,-208]], "#302f35", 1.65);
+  ctx.restore();
+
+  const contact = grip(umbrella);
+  const lettingGo = phase(time, 14.75, 15.65);
+  const armToX = lerp(contact.x - x - 30 * fold, 26 + Math.sin(stride) * 20 * motion, lettingGo);
+  const armToY = lerp(contact.y - y - lowered, -106 + Math.cos(stride) * 9 * motion, lettingGo);
+  const elbow = [lerp(11, armToX, .49) + 2, lerp(-153, armToY, .59) + 8];
+  line(ctx, [[12,-153],elbow,[armToX,armToY]], "#445862", 15);
+  line(ctx, [[13,-157],[elbow[0] + 1,elbow[1] - 5],[armToX - 2,armToY - 5]], "#7b8985", 1.4);
+  oval(ctx, armToX + 1, armToY + 1, 6, 6.5, "#ba8a76");
+  ctx.restore();
+}
+
+function birdPosition(time, origin, hops) {
+  let x = origin;
+  let height = 0;
+  for (const [at, duration, distance] of hops) {
+    const amount = progress(time, at, at + duration);
+    x += distance * ease(amount);
+    height += Math.sin(Math.PI * amount) * Math.min(20, 5 + Math.abs(distance) / 3);
+  }
+  return [x, height];
+}
+
+function drawBird(ctx, x, ground, lift, facing, t, light) {
+  ctx.save();
+  ctx.translate(x, ground);
+  oval(ctx, 1, 1, 22 - lift * .3, 4, "#101e2770");
+  ctx.translate(0, -lift);
+  ctx.scale(facing, 1);
+  const bow = Math.sin(t * 3.2) * .8;
+  line(ctx, [[-1,-9],[-3,-1],[-7,1]], "#ba9264", 1.6);
+  line(ctx, [[8,-9],[9,-1],[13,1]], "#ba9264", 1.6);
+  polygon(ctx, [[-16,-22],[-32,-29],[-27,-20],[-35,-15],[-12,-14]], "#4a5759");
+  oval(ctx, -3, -18, 19, 13, light ? "#8e7c68" : "#738181", "#394a51", 1.3, -.24);
+  oval(ctx, -8, -20, 12.5, 7.7, light ? "#605c56" : "#52696d", null, 1, -.29);
+  oval(ctx, 11, -25 + bow, 10.5, 10.2, light ? "#9a866d" : "#819091", "#42545a", 1.15);
+  oval(ctx, 14.5, -27.8 + bow, 2.3, 2.3, "#242e34");
+  oval(ctx, 15.3, -28.4 + bow, .65, .65, "#efce9a");
+  polygon(ctx, [[20,-26+bow],[27,-24+bow],[21,-21+bow]], "#d1a878");
+  ctx.restore();
+}
+
+function rainSet(count, seed) {
+  const random = randomSource(seed);
+  return Array.from({length: count}, () => ({
+    x: random() * (W + 85),
+    y: random() * (H + 55),
+    speed: 247 + random() * 264,
+    size: 6 + random() * 19,
+    shine: .08 + random() * .26,
+  }));
+}
+
+const farRain = rainSet(109, 301);
+const nearRain = rainSet(65, 517);
+const rippleSeed = randomSource(827);
+const ripples = Array.from({length: 24}, () => ({
+  x: rippleSeed() * W, y: 469 + rippleSeed() * 187, offset: rippleSeed() * 4,
+}));
+
+function rain(ctx, drops, time, umbrella, foreground) {
+  for (const drop of drops) {
+    const y = mod(drop.y + time * drop.speed, H + 55) - 25;
+    const x = mod(drop.x - time * drop.speed * .117, W + 85) - 40;
+    if (foreground && y > umbrella.y + 46 && y < GROUND + 4
+        && Math.abs(x - umbrella.x - (y - umbrella.y) * -.19) < 80) continue;
+    ctx.globalAlpha = drop.shine * (foreground ? .9 : .62);
+    line(ctx, [[x,y],[x - drop.size * .14,y + drop.size]], foreground ? "#c6dddc" : "#a8cccf",
+      foreground ? 1.17 : .78);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function reflection(ctx, time) {
+  ctx.save();
+  const random = randomSource(502);
+  for (let i = 0; i < 69; i++) {
+    const y = 474 + random() * 193;
+    const ground = (y - 474) / 193;
+    const x = 482 + (random() - .5) * (276 + ground * 126);
+    const flicker = .57 + .43 * Math.sin(time * (1 + random() * 4) + i * 1.8);
+    const width = 2 + random() * (21 + ground * 22);
+    ctx.globalAlpha = (1 - ground * .74) * (.04 + .18 * flicker);
+    line(ctx, [[x,y],[x + width,y + .6]], i % 4 ? "#f5bf7d" : "#81b8be", .8 + ground * 1.9);
+  }
+  ctx.restore();
+}
+
+function puddles(ctx, time, umbrella) {
+  ctx.save();
+  for (const ripple of ripples) {
+    if (ripple.y < GROUND + 5 && Math.abs(ripple.x - umbrella.x) < 80) continue;
+    const stage = mod(time + ripple.offset, 1.55) / 1.55;
+    const size = 1 + 20 * stage;
+    ctx.globalAlpha = (1 - stage) * .45;
+    oval(ctx, ripple.x, ripple.y, size, size * .29, null, "#8caaab", .95);
+  }
+  ctx.restore();
+}
+
+function canopyDrips(ctx, time, umbrella) {
+  for (const offset of [-90, 89]) {
+    const travel = mod(time * 2.45 + offset * .017, 1);
+    const x = umbrella.x + offset * .9 - travel * 14;
+    const y = umbrella.y + 48 + travel * travel * 100;
+    oval(ctx, x, y, .9, 2.2, "#c8dedeaa");
+  }
+}
+
+const firstHops = [[6.2,.43,-10],[8.65,.42,-24],[9.85,.45,-15],[13.2,.42,18],
+  [18.5,.39,-21],[20.45,.42,-27],[21.52,.38,-27],[24.1,.38,-7]];
+const secondHops = [[23.8,.47,-51],[24.42,.42,-55],[25.01,.44,-50],[25.59,.43,-45],
+  [26.13,.45,-49],[26.76,.46,-48],[27.43,.41,-41],[28.17,.38,-27]];
+const background = context && backdrop();
+const shading = context?.createRadialGradient(610, 311, 205, 610, 311, 710);
+if (shading) {
+  shading.addColorStop(0, "#0c141b00");
+  shading.addColorStop(1, "#0b121e9c");
+}
+
+function filmFrame(time) {
+  if (!context) return;
+  const ctx = context;
+  const walker = walkerPose(time);
+  const umbrella = umbrellaPose(time, walker);
+  const closeUp = phase(time, 20.25, 29.8);
+  const zoom = 1 + .68 * closeUp;
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-lerp(600, 746, closeUp), -lerp(H / 2, 401, closeUp));
+  ctx.drawImage(background, 0, 0);
+  reflection(ctx, time);
+  rain(ctx, farRain, time, umbrella, false);
+  bench(ctx);
+  puddles(ctx, time, umbrella);
+
+  // The walker is behind the propped umbrella after letting go.
+  person(ctx, walker, umbrella, time);
+  drawUmbrella(ctx, umbrella);
+  const [firstX, firstHeight] = birdPosition(time, 869, firstHops);
+  const [secondX, secondHeight] = birdPosition(time, 1160, secondHops);
+  drawBird(ctx, firstX, 482, firstHeight, -1, time, time > 20);
+  if (time >= secondHops[0][0]) drawBird(ctx, secondX, 484, secondHeight, -1, time + .9, time > 27);
+  rain(ctx, nearRain, time, umbrella, true);
+  canopyDrips(ctx, time, umbrella);
+  ctx.restore();
+
+  rect(ctx, 0, 0, W, H, shading);
+}
+
+let time = 0;
+let playing = false;
+let queue = null;
+let previousFrame = null;
+
+function clock(seconds) {
+  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+}
+
+function showPosition() {
+  seek.value = time;
+  seek.setAttribute("aria-valuetext", `${clock(time)} of ${clock(LENGTH)}`);
+  timeLabel.textContent = `${clock(time)} / ${clock(LENGTH)}`;
+}
+
+function pause() {
+  playing = false;
+  previousFrame = null;
+  if (queue !== null) cancelAnimationFrame(queue);
+  queue = null;
+  playButton.textContent = time >= LENGTH ? "Replay" : "Play";
+}
+
+function advance(timestamp) {
+  queue = null;
+  if (!playing) return;
+  if (previousFrame !== null) time = Math.min(LENGTH, time + (timestamp - previousFrame) / 1000);
+  previousFrame = timestamp;
+  filmFrame(time);
+  showPosition();
+  if (time >= LENGTH) pause();
+  else queue = requestAnimationFrame(advance);
+}
+
+if (context) {
+  filmFrame(0);
+  showPosition();
+  playButton.disabled = false;
+  seek.disabled = false;
+  playButton.addEventListener("click", () => {
+    if (playing) {
+      pause();
+      return;
+    }
+    if (time >= LENGTH) time = 0;
+    playing = true;
+    playButton.textContent = "Pause";
+    queue = requestAnimationFrame(advance);
+  });
+  seek.addEventListener("input", () => {
+    time = Number(seek.value);
+    previousFrame = null;
+    if (time >= LENGTH) pause();
+    if (!playing && time < LENGTH) playButton.textContent = "Play";
+    filmFrame(time);
+    showPosition();
+  });
+} else {
+  document.getElementById("unavailable").hidden = false;
+}
+</script>
+</body>
+</html>
