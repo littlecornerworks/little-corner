@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e9dfcf">
+<meta name="description" content="An illustrated story and small deduction puzzle about delivering three letters before the first tram.">
+<title>Three Letters Before Dawn | A Little Corner</title>
+<style>
+  :root {
+    background: #e9dfcf;
+    color: #263d43;
+    --ink: #263d43;
+    --deep: #2b4449;
+    --paper: #f9f1e2;
+    --muted: #555e56;
+    --rust: #864833;
+    --edge: #b7a792;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    min-width: 290px;
+    min-height: 100vh;
+    font: 16px/1.57 system-ui, sans-serif;
+    background: radial-gradient(ellipse at 4% 12%, #f8efe2, transparent 56%),
+      linear-gradient(150deg, #e9dfcf 55%, #d7d4c6);
+  }
+  a { color: var(--rust); text-underline-offset: .23em; }
+  a:focus-visible, button:focus-visible, [tabindex="-1"]:focus-visible {
+    outline: 2px solid #a55133;
+    outline-offset: 3px;
+  }
+  main { width: min(1190px, calc(100% - 68px)); margin: 0 auto; padding: 23px 0 42px; }
+  p, figure { margin: 0; }
+  button { font: inherit; cursor: pointer; }
+  button:disabled { cursor: default; }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--edge);
+    padding-bottom: 10px;
+    color: var(--muted);
+    font-size: .79rem;
+  }
+  .top a { color: #435b5b; }
+  .heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, .39fr);
+    align-items: end;
+    gap: 14px 36px;
+    margin: 22px 0 22px;
+  }
+  h1 { margin: 0 0 0 -.046em; font: 400 clamp(2.85rem, 6.3vw, 5.65rem)/.97 var(--serif); letter-spacing: -.075em; }
+  h1 em { color: var(--rust); font-weight: 400; }
+  .heading p { color: var(--muted); font-size: .93rem; max-width: 34ch; }
+  .workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(275px, .91fr);
+    grid-template-areas: "streets satchel";
+    gap: 18px;
+    align-items: start;
+  }
+  .streets { grid-area: streets; min-width: 0; overflow: hidden; border: 1px solid var(--edge); border-radius: 6px; background: var(--paper); box-shadow: 0 12px 35px #493b2719; }
+  .map {
+    position: relative;
+    aspect-ratio: 1080 / 710;
+    background: #e4d7b6;
+  }
+  canvas { display: block; width: 100%; height: auto; }
+  .pin {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    transform: translate(-50%, -50%);
+    max-width: 32%;
+    padding: 4px 8px;
+    border: 1px solid #516265;
+    border-radius: 5px;
+    background: #fff5e0;
+    color: #32464a;
+    white-space: nowrap;
+    font-size: .82rem;
+    font-weight: 650;
+    line-height: 1.28;
+    box-shadow: 0 2px 6px #26352e3d;
+    touch-action: manipulation;
+  }
+  .pin:hover { background: #f8ddae; }
+  .pin[aria-pressed="true"] { border-color: #b36f49; background: #2e484d; color: #fff4df; }
+  .pin .mark { color: #79513a; padding-right: 3px; }
+  .pin[aria-pressed="true"] .mark { color: #f1d2a0; }
+  .bank { position: absolute; left: 3.4%; margin: 0; color: #45554f; font-size: clamp(.52rem, 1.18vw, .71rem); font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+  .bank.north { top: 5%; }
+  .bank.south { top: 61.2%; }
+  .door {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 10px 18px;
+    min-height: 106px;
+    padding: 14px 17px;
+    border-top: 1px solid var(--edge);
+  }
+  .door h2, .satchel h2, .ending h2 {
+    margin: 0;
+    font: 400 1.62rem/1.1 var(--serif);
+    letter-spacing: -.043em;
+  }
+  .door p { margin-top: 5px; font-size: .85rem; color: var(--muted); }
+  .door .feedback:not(:empty) { grid-column: 1 / -1; margin: 0; color: var(--rust); }
+  .action {
+    width: fit-content;
+    padding: 7px 10px;
+    border: 1px solid #30484e;
+    border-radius: 4px;
+    background: #35545a;
+    color: #fff4df;
+    font-size: .82rem;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .action:hover:enabled { background: #45666a; }
+  .action:disabled { opacity: .58; }
+  .satchel {
+    grid-area: satchel;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #4f6664;
+    border-radius: 6px;
+    background: #2e494d;
+    color: #fff2db;
+    box-shadow: 0 12px 33px #302f2526;
+  }
+  .satchel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+  .satchel-head p { color: #d7dac8; font-size: .77rem; text-align: right; }
+  .envelopes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 0 0 9px; padding: 0; list-style: none; }
+  .envelopes button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    min-height: 43px;
+    height: 100%;
+    padding: 5px 3px;
+    border: 1px solid #869a90;
+    border-radius: 4px;
+    background: #3d595b;
+    color: #fff1d9;
+    font-size: .76rem;
+    line-height: 1.24;
+  }
+  .envelopes button:hover { background: #4c6665; }
+  .envelopes button[aria-pressed="true"] { border-color: #dda66d; color: #304649; background: #f7e5c4; }
+  .envelopes button:focus-visible { outline-color: #fff1c8; }
+  .envelopes .seal { color: #efc693; }
+  .envelopes button[aria-pressed="true"] .seal { color: var(--rust); }
+  .letter {
+    min-height: 187px;
+    padding: 15px 14px 13px;
+    border: 1px solid #bba78c;
+    background: linear-gradient(150deg, #fff5e2, #f3e7d4);
+    color: var(--ink);
+    border-radius: 4px;
+  }
+  .letter h3 { margin: 0 0 9px; font: 400 1.42rem/1.1 var(--serif); letter-spacing: -.025em; }
+  .address { font: italic 1.12rem/1.45 var(--serif); color: #3d4641; }
+  .hint-button, .reset {
+    padding: 5px 0;
+    border: 0;
+    background: none;
+    color: var(--rust);
+    font-size: .78rem;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: .23em;
+  }
+  .hint-button { margin-top: 10px; }
+  #hint-text { margin-top: 4px; color: var(--muted); font-size: .84rem; }
+  .note { font: 1.025rem/1.51 var(--serif); color: #394742; }
+  .note p + p { margin-top: 8px; }
+  .reply { margin: 12px 0 0; padding-top: 8px; border-top: 1px solid #b3a78e; color: var(--muted); font-size: .85rem; }
+  .letter-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 11px; }
+  .satchel .reset { color: #f2dfbe; margin: 6px 0 -3px; }
+  .ending { margin-top: 14px; padding: 17px; border: 1px solid var(--edge); border-radius: 6px; background: var(--paper); }
+  .ending p { max-width: 60ch; margin-top: 7px; color: #49564e; }
+  @media (max-width: 820px) {
+    main { width: min(615px, calc(100% - 30px)); padding-top: 15px; }
+    .heading { grid-template-columns: 1fr; gap: 9px; margin: 17px 0; }
+    .heading p { max-width: 59ch; }
+    .workbench { grid-template-columns: minmax(0, 1fr); grid-template-areas: "satchel" "streets"; gap: 11px; }
+    .satchel { padding: 9px; }
+    .satchel-head { margin: 0 0 6px; }
+    .satchel h2 { font-size: 1.35rem; }
+    .envelopes { margin-bottom: 6px; }
+    .envelopes button { min-height: 34px; }
+    .letter { padding: 10px; min-height: 0; }
+    .letter h3 { margin-bottom: 5px; }
+    .hint-button { margin-top: 4px; }
+    .door { padding: 10px 12px; }
+  }
+  @media (max-width: 415px) {
+    .top { font-size: .72rem; }
+    .heading p { font-size: .85rem; }
+    .pin { padding: 3px 4px; font-size: .64rem; }
+    .pin .mark { padding-right: 1px; }
+    .door { grid-template-columns: 1fr; min-height: 0; }
+    .envelopes button { font-size: .7rem; }
+  }
+</style>
+<script src="map.js" defer></script>
+<script src="story.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="top">
+    <a href="../index.html">← A Little Corner</a>
+    <p>An illustrated story puzzle</p>
+  </header>
+  <div class="heading">
+    <h1>Three Letters <em>Before Dawn</em></h1>
+    <p>Someone left three envelopes in the night rack, each with a description for an address. Read an envelope, visit a door on the map, and decide where to leave it.</p>
+  </div>
+  <noscript><p class="ending">Enable JavaScript to read the addresses and make the deliveries.</p></noscript>
+  <div class="workbench" id="workbench">
+    <section class="satchel" aria-labelledby="satchel-title">
+      <div class="satchel-head">
+        <h2 id="satchel-title">Satchel</h2>
+        <p id="count" aria-live="polite">0 of 3 delivered</p>
+      </div>
+      <ul class="envelopes" id="envelopes" aria-label="Envelopes"></ul>
+      <article class="letter" aria-labelledby="letter-title">
+        <h3 id="letter-title" tabindex="-1">The address</h3>
+        <div id="unopened">
+          <p id="address" class="address"></p>
+          <button type="button" class="hint-button" id="hint" aria-expanded="false" aria-controls="hint-text">Hint</button>
+          <p id="hint-text" hidden></p>
+        </div>
+        <div id="opened" hidden>
+          <div class="note">
+            <p id="greeting"></p>
+            <p id="letter-body"></p>
+            <p>— Marta</p>
+          </div>
+          <p class="reply" id="reply"></p>
+          <div class="letter-actions">
+            <button type="button" class="action" id="next-letter" hidden>Next envelope</button>
+            <button type="button" class="action" id="postcard" hidden>Read the postcard</button>
+          </div>
+        </div>
+      </article>
+      <button type="button" class="reset" id="reset" hidden>Start the route again</button>
+    </section>
+    <section class="streets" aria-label="Neighbourhood and doors">
+      <div class="map" id="map" role="group" aria-label="Six stops along the canal. Doors on each bank are listed from west to east.">
+        <canvas id="atlas" width="1080" height="710" aria-hidden="true"></canvas>
+        <p class="bank north" aria-hidden="true">North bank</p>
+        <p class="bank south" aria-hidden="true">South bank</p>
+      </div>
+      <div class="door">
+        <div>
+          <h2 id="door-title">Choose a door</h2>
+          <p id="door-description">Each stop has a detail that can help with an address.</p>
+        </div>
+        <button type="button" class="action" id="deliver" disabled>Offer this envelope</button>
+        <p id="feedback" class="feedback" role="status"></p>
+      </div>
+    </section>
+  </div>
+  <section class="ending" id="ending" aria-labelledby="ending-title" hidden>
+    <h2 id="ending-title" tabindex="-1">One more address</h2>
+    <p>At the first tram, you recognise the handwriting on a fourth envelope. It’s clipped to the timetable and addressed “For whoever took the long way home.”</p>
+    <p>Inside is a postcard of six lit windows. On the back, in small blue letters, are the words “Thank you for taking the long way.”</p>
+  </section>
+</main>
+</body>
+</html>
