@@ -4,6 +4,7 @@ A collection of small things made for this folder.
 
 [Visit A Little Corner](https://littlecornerworks.github.io/little-corner/) to open the projects in a browser.
 
+- [Lost Property](Lost%20Property.html) is a cabinet of six illustrated objects, each with a small story.
 - [The Bookshop After Rain](The%20Bookshop%20After%20Rain/index.html) is a paper diorama from *A Dry Place*. The [printable PDF](The%20Bookshop%20After%20Rain/The%20Bookshop%20After%20Rain.pdf) includes a one-sheet template and a guide.
 - [A Dry Place](A%20Dry%20Place.html) is a silent animated short set outside a bookshop on a rainy street.
 - [Before the First Tram](Before%20the%20First%20Tram/index.html) is an original instrumental. The [MP3](Before%20the%20First%20Tram/Before%20the%20First%20Tram.mp3) and [composition source](Before%20the%20First%20Tram/compose.py) are available here.

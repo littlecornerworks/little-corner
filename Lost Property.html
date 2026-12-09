@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e9e1d3">
+<meta name="description" content="Six illustrated stories from a neighbourhood lost-property cabinet.">
+<title>Lost Property | A Little Corner</title>
+<style>
+  :root {
+    background: #e9e1d3;
+    color: #293737;
+    --ink: #293737;
+    --muted: #555d54;
+    --rust: #884731;
+    --rule: #b7ad9a;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-width: 290px;
+    min-height: 100vh;
+    font: 16px/1.58 system-ui, sans-serif;
+    background: radial-gradient(ellipse at 2% 16%, #f9f2e7, transparent 56%),
+      linear-gradient(131deg, #e9e1d3 45%, #dbd8cb);
+  }
+  a { color: var(--rust); text-underline-offset: .22em; }
+  a:focus-visible { outline: 2px solid #944a31; outline-offset: 3px; }
+  main { width: min(1190px, calc(100% - 72px)); padding: 27px 0 42px; margin: 0 auto; }
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); font-size: .79rem; }
+  .top a, .top p { color: var(--muted); }
+  p, figure { margin: 0; }
+  .heading { display: flex; align-items: end; justify-content: space-between; gap: 22px; margin: 22px 0 25px; }
+  h1 { margin: 0 0 0 -.048em; font: 400 clamp(3.55rem, 8.45vw, 7.6rem)/.93 var(--serif); letter-spacing: -.083em; }
+  h1 em { font-weight: 400; color: var(--rust); }
+  .heading p { max-width: 28ch; color: var(--muted); font-size: .94rem; }
+  .cabinet { display: grid; grid-template-columns: minmax(155px, .39fr) minmax(0, 1.7fr); gap: 19px; align-items: start; }
+  .drawers {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    padding: 8px;
+    list-style: none;
+    background: #304140;
+    border: 1px solid #53615a;
+    border-radius: 6px;
+    box-shadow: 0 9px 22px #3b342423;
+  }
+  .drawers li { scroll-margin-top: 12px; }
+  .drawer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 50px;
+    height: 100%;
+    padding: 8px;
+    border: 1px solid #67736a;
+    border-bottom-color: #222f2e;
+    border-radius: 3px;
+    background: linear-gradient(175deg, #526360, #3c4e4c);
+    color: #fff3da;
+    font-size: .83rem;
+    text-decoration: none;
+    line-height: 1.2;
+  }
+  .drawer::before {
+    content: "";
+    flex: 0 0 12px;
+    height: 5px;
+    border: 1px solid #c5ac7d;
+    border-radius: 4px;
+    background: linear-gradient(#d5bc8d, #8b724a);
+    box-shadow: 0 2px 2px #17262884;
+  }
+  .drawer:hover { background: #60736c; }
+  .drawer[aria-current="true"] { border-color: #f0c98e; background: #627772; color: #fff9ee; }
+  .drawer:focus-visible { outline-color: #ffe0a6; outline-offset: 1px; }
+  .display {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.27fr) minmax(210px, .8fr);
+    border: 1px solid #b3a38e;
+    box-shadow: 0 10px 29px #473c2b21;
+    background: #f7f1e4;
+  }
+  .mat { min-width: 0; padding: 8px; background: #c9c0ad; }
+  canvas { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; background: #29444a; }
+  canvas[hidden] { display: none; }
+  .record { min-width: 0; display: flex; flex-direction: column; padding: clamp(14px, 2.4vw, 26px); }
+  .found { margin-bottom: 7px; color: var(--rust); font-size: .72rem; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
+  h2 { margin: 0 0 12px; font: 400 clamp(1.7rem, 3.2vw, 2.8rem)/1.07 var(--serif); letter-spacing: -.045em; }
+  #story { margin: 0 0 17px; color: #3c443c; font: 1.035rem/1.63 var(--serif); }
+  #next { width: fit-content; margin-top: auto; font-size: .82rem; }
+  .notice { margin-top: 9px; color: var(--muted); font-size: .83rem; }
+  @media (max-width: 900px) {
+    .cabinet { grid-template-columns: 1fr; gap: 11px; }
+    .drawers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .drawer { min-height: 39px; }
+  }
+  @media (max-width: 625px) {
+    main { width: min(500px, calc(100% - 26px)); padding-top: 14px; }
+    .heading { align-items: start; flex-direction: column; gap: 8px; margin: 19px 0 14px; }
+    h1 { font-size: clamp(3.02rem, 11vw, 4.65rem); }
+    .heading p { max-width: none; font-size: .84rem; }
+    .drawers { padding: 5px; gap: 4px; }
+    .drawer { gap: 4px; min-height: 36px; padding: 4px; font-size: .68rem; }
+    .drawer::before { flex-basis: 7px; height: 4px; }
+    .display { grid-template-columns: minmax(0, 1fr); }
+    .mat { padding: 6px; }
+    .record { min-height: 195px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <a href="index.html">← A Little Corner</a>
+    <p>Six illustrated stories</p>
+  </header>
+  <section class="heading" aria-labelledby="title">
+    <h1 id="title">Lost <em>Property</em></h1>
+    <p>Open a drawer to see what someone left behind.</p>
+  </section>
+  <div class="cabinet">
+    <nav aria-label="Lost-property drawers">
+      <ul class="drawers">
+        <li id="key"><a class="drawer" href="#key">Brass key</a></li>
+        <li id="mitten"><a class="drawer" href="#mitten">Blue mitten</a></li>
+        <li id="boat"><a class="drawer" href="#boat">Paper boat</a></li>
+        <li id="cup"><a class="drawer" href="#cup">Mended cup</a></li>
+        <li id="ticket"><a class="drawer" href="#ticket">Library ticket</a></li>
+        <li id="photograph"><a class="drawer" href="#photograph">Photograph</a></li>
+      </ul>
+    </nav>
+    <div class="display">
+      <figure class="mat">
+        <canvas id="plate" width="720" height="540" role="img"></canvas>
+      </figure>
+      <article class="record" aria-labelledby="object-title">
+        <div aria-live="polite" aria-atomic="true">
+          <p class="found" id="found">The night tram</p>
+          <h2 id="object-title">A key on green thread</h2>
+          <p id="story">The driver who handed it in said he’d found it warm on the last seat. A woman came by just before closing and recognised the thread. She held the key a moment, then set it back down. “I’ve decided to knock.”</p>
+        </div>
+        <a id="next" href="#mitten">Next drawer →</a>
+      </article>
+    </div>
+  </div>
+  <noscript><p class="notice">Enable JavaScript to open the other drawers.</p></noscript>
+</main>
+<script>
+"use strict";
+
+const entries = [
+  {
+    id: "key", title: "A key on green thread", found: "The night tram",
+    story: "The driver who handed it in said he’d found it warm on the last seat. A woman came by just before closing and recognised the thread. She held the key a moment, then set it back down. “I’ve decided to knock.”",
+    description: "An old brass key with a loop of green thread through its round bow.",
+    colors: ["#496569", "#263f45", "#c5b790"], draw: key
+  },
+  {
+    id: "mitten", title: "The left mitten", found: "The first tram",
+    story: "The first mitten came off the six-twelve tram. A week later another turned up on the same seat. One thumb had been darned in red and the other in yellow. They were both for the left hand. We put them in the same drawer anyway.",
+    description: "A blue knitted mitten with red darning on the thumb and a striped cuff.",
+    colors: ["#97695f", "#684944", "#e2b199"], draw: mitten
+  },
+  {
+    id: "boat", title: "The paper boat", found: "The canal steps",
+    story: "A porter found it on the canal steps when the water went down. I unfolded it to look for a name. Inside, in pencil, it said “Wait where you can see the river.” It took me three tries to fold it back.",
+    description: "A folded cream paper boat with soft blue pencil marks on its sails.",
+    colors: ["#4c6877", "#2c4252", "#acb9ae"], draw: boat
+  },
+  {
+    id: "cup", title: "The mended cup", found: "The market bench",
+    story: "Two people came in for the cup. One remembered exactly how the handle had broken. The other had put the brass pin in. We made tea while they worked out which of them had last borrowed it.",
+    description: "A cream ceramic cup with blue rings and a small brass repair on its handle.",
+    colors: ["#7f8e79", "#4b6458", "#d4cda0"], draw: cup
+  },
+  {
+    id: "ticket", title: "A ticket with a leaf", found: "The library returns",
+    story: "The ticket was stamped thirty years ago. Someone had written “Try again in October” on the back. By closing time two people had stopped to tell me it was a beech leaf. Neither asked for the ticket.",
+    description: "A faded library borrower’s card with a golden-brown leaf pressed across it.",
+    colors: ["#756576", "#504654", "#d4b8aa"], draw: ticket
+  },
+  {
+    id: "photograph", title: "A photograph of a chair", found: "Under the office door",
+    story: "It shows the chair beside the counter, in a square of sun. We open after dark, so I came in early and waited. The light hit the seat for six minutes. I put the photograph back and took my coat off the chair.",
+    description: "A faded photograph of a wooden chair in a patch of sunlight.",
+    colors: ["#727b70", "#424d4b", "#cbc1a8"], draw: photograph
+  }
+];
+
+const plate = document.getElementById("plate");
+const ctx = plate.getContext("2d");
+const found = document.getElementById("found");
+const objectTitle = document.getElementById("object-title");
+const story = document.getElementById("story");
+const next = document.getElementById("next");
+const drawers = Array.from(document.querySelectorAll(".drawer"));
+const W = plate.width;
+const H = plate.height;
+const TAU = Math.PI * 2;
+if (ctx) {
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+}
+
+function randomSource(seed) {
+  let state = seed;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+
+function path(actions) {
+  ctx.beginPath();
+  for (const [command, ...args] of actions) {
+    if (command === "M") ctx.moveTo(...args);
+    else if (command === "L") ctx.lineTo(...args);
+    else if (command === "C") ctx.bezierCurveTo(...args);
+    else if (command === "Q") ctx.quadraticCurveTo(...args);
+    else ctx.closePath();
+  }
+}
+
+function paint(actions, fill, stroke, weight = 1.3) {
+  path(actions);
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = weight;
+    ctx.stroke();
+  }
+}
+
+function poly(points, fill, stroke, weight = 1.3) {
+  paint([["M", ...points[0]], ...points.slice(1).map(point => ["L", ...point]), ["Z"]], fill, stroke, weight);
+}
+
+function rule(x1, y1, x2, y2, color, weight = 1) {
+  paint([["M", x1, y1], ["L", x2, y2]], null, color, weight);
+}
+
+function oval(x, y, rx, ry, fill, stroke, weight = 1.3, angle = 0) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, angle, 0, TAU);
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = weight;
+    ctx.stroke();
+  }
+}
+
+function shade(x1, y1, x2, y2, stops) {
+  const gradient = ctx.createLinearGradient(x1, y1, x2, y2);
+  stops.forEach(([at, color]) => gradient.addColorStop(at, color));
+  return gradient;
+}
+
+function fiber(x, y, w, h, count, seed, color, alpha) {
+  const random = randomSource(seed);
+  ctx.save();
+  ctx.fillStyle = color;
+  for (let i = 0; i < count; i++) {
+    ctx.globalAlpha = alpha * (.22 + random() * .78);
+    ctx.fillRect(x + random() * w, y + random() * h, .55 + random() * 1.65, .48 + random() * .62);
+  }
+  ctx.restore();
+}
+
+function shadow(rx, ry, x = 363, y = 357, strength = .4) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(rx, ry);
+  const gradient = ctx.createRadialGradient(0, 0, .08, 0, 0, 1);
+  gradient.addColorStop(0, `rgba(18, 19, 21, ${strength})`);
+  gradient.addColorStop(1, "rgba(18, 19, 21, 0)");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+}
+
+function tray(colors, seed) {
+  const [upper, lower, line] = colors;
+  ctx.fillStyle = shade(40, 0, 695, 540, [[0, upper], [1, lower]]);
+  ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  const glow = ctx.createRadialGradient(290, 200, 8, 290, 200, 449);
+  glow.addColorStop(0, "#ffe4b822");
+  glow.addColorStop(1, "#ffe4b800");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+  fiber(0, 0, W, H, 8700, seed, "#f6e3c2", .29);
+  ctx.strokeStyle = line + "80";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(19.5, 19.5, W - 39, H - 39);
+  for (const [x, y, dx, dy] of [[30, 30, 1, 1], [W-30, 30, -1, 1], [30, H-30, 1, -1], [W-30, H-30, -1, -1]]) {
+    paint([["M", x + dx * 14, y], ["L", x, y], ["L", x, y + dy * 14]], null, line + "aa");
+  }
+  ctx.restore();
+}
+
+function key() {
+  shadow(253, 87, 364, 335, .42);
+  ctx.save();
+  ctx.translate(354, 270);
+  ctx.rotate(-.43);
+  paint([
+    ["M",-150,-12],["C",-230,-68,-249,-102,-181,-122],["C",-121,-137,-83,-85,-117,-52],
+    ["C",-145,-26,-205,-52,-223,-23],["C",-254,28,-197,80,-157,76]
+  ], null, "#243f35", 10);
+  paint([
+    ["M",-151,-14],["C",-230,-69,-245,-103,-180,-122],["C",-121,-135,-86,-85,-118,-54],
+    ["C",-147,-30,-203,-52,-225,-20],["C",-251,30,-195,78,-157,74]
+  ], null, "#8caa87", 4.5);
+
+  const metal = [
+    ["M",-91,-27],["C",-114,-56,-166,-69,-192,-32],["C",-222,14,-188,57,-151,55],
+    ["C",-121,54,-109,40,-92,25],["L",-70,20],["L",-61,14],["L",91,14],
+    ["L",102,21], ["L",102,45], ["L",122,45],
+    ["L",122,30], ["L",143,30], ["L",143,49], ["L",172,47], ["L",179,23],
+    ["L",186,15], ["L",186,-14], ["L",-61,-14], ["L",-71,-20], ["Z"]
+  ];
+  const cutout = () => {
+    path(metal);
+    ctx.moveTo(-162,-28);
+    ctx.bezierCurveTo(-175,-28,-186,-16,-186,-1);
+    ctx.bezierCurveTo(-186,14,-175,26,-162,26);
+    ctx.bezierCurveTo(-149,26,-138,14,-138,-1);
+    ctx.bezierCurveTo(-138,-16,-149,-28,-162,-28);
+    ctx.closePath();
+  };
+  cutout();
+  ctx.shadowColor = "#1a2429ba";
+  ctx.shadowBlur = 12;
+  ctx.shadowOffsetY = 7;
+  ctx.fillStyle = shade(-30,-57,41,58,[[0,"#f1cb86"],[.28,"#d4a25e"],[.55,"#a97640"],[.78,"#e2b775"],[1,"#735034"]]);
+  ctx.fill("evenodd");
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.strokeStyle = "#6b5336";
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  ctx.save();
+  cutout();
+  ctx.clip("evenodd");
+  fiber(-215,-70,426,132,1800,411,"#523f2c",.37);
+  rule(-61,-9,180,-9,"#f9d99b",2);
+  rule(-61,8,180,8,"#805730",2);
+  paint([["M",-95,-21],["C",-122,-55,-168,-61,-192,-24]], null, "#fbe4ad", 2);
+  paint([["M",-190,20],["C",-181,42,-153,54,-125,39]], null, "#805a3b", 2);
+  ctx.restore();
+  paint([["M",-182,-19],["C",-194,-4,-181,18,-167,21],["C",-156,25,-148,22,-144,17]],
+    null, "#486c59", 8);
+  paint([["M",-184,-17],["C",-193,-3,-178,16,-166,19],["C",-158,22,-152,20,-147,18]],
+    null, "#a9bd92", 2.1);
+  paint([["M",-164,19],["C",-178,36,-181,62,-157,76]], null, "#708d70", 5);
+  ctx.restore();
+}
+
+function mitten() {
+  shadow(185, 74, 364, 411, .42);
+  ctx.save();
+  ctx.translate(378, 260);
+  ctx.rotate(.19);
+  const hand = [
+    ["M",-62,174],["L",-73,59],["C",-88,41,-119,20,-144,-7],["C",-169,-30,-150,-58,-125,-51],
+    ["C",-107,-47,-94,-31,-80,-19],["L",-77,-94],["C",-75,-149,-48,-174,2,-174],
+    ["C",57,-174,85,-143,88,-97],["L",96,18],["C",99,40,88,58,78,72],
+    ["L",71,174],["Q",14,187,-62,174],["Z"]
+  ];
+  const wool = shade(-134,-147,105,143,[[0,"#99afb0"],[.28,"#6d8fa1"],[.65,"#4f768c"],[1,"#334d65"]]);
+  ctx.shadowColor = "#201f23c2";
+  ctx.shadowBlur = 15;
+  ctx.shadowOffsetY = 8;
+  paint(hand, wool, "#293f55", 2.8);
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.save();
+  path(hand);
+  ctx.clip();
+  const weave = randomSource(47);
+  for (let y = -169; y < 179; y += 6) {
+    for (let x = -155 + (y % 4) * .8; x < 97; x += 7.2) {
+      ctx.globalAlpha = .26 + weave() * .54;
+      paint([["M",x,y],["Q",x+3.1,y+5.5,x+6,y+.8]], null, x < -27 ? "#c2cfbf" : "#b2c3bd", .78);
+    }
+  }
+  ctx.globalAlpha = 1;
+  poly([[-69,92],[81,86],[78,181],[-66,183]],
+    shade(-70,92,70,181,[[0,"#597d91"],[1,"#354f67"]]));
+  for (let x = -67; x <= 80; x += 6) {
+    rule(x, 94, x+3, 184, x % 4 ? "#83a2a3" : "#253f59", x % 4 ? .8 : 1.35);
+  }
+  for (const y of [100, 110, 150, 155]) {
+    paint([["M",-76,y],["Q",6,y+5,84,y-7]], null, y === 110 ? "#c9ab7f" : "#b2c0ad", y === 110 ? 5 : 2);
+  }
+  oval(-115,-18,25,18,"#6a5660",null,1,.65);
+  for (let i = 0; i < 10; i++) {
+    const x = -135 + i * 4.4;
+    const y = -37 + i * 3.75;
+    rule(x,y,x+8,y+13, i % 2 ? "#e79a81" : "#b95c52", 1.9);
+    rule(x-1,y+9,x+9,y+6,"#d68065",1.3);
+  }
+  fiber(-165,-178,270,368,1900,752,"#e1ddc2",.33);
+  ctx.restore();
+  paint([["M",-74,-83],["C",-70,-130,-51,-156,-12,-166]],null,"#bdc9bc95",2);
+  ctx.restore();
+}
+
+function boat() {
+  shadow(261, 70, 369, 367, .55);
+  ctx.save();
+  ctx.translate(351, 260);
+  ctx.rotate(-.046);
+  poly([[-244,26],[-122,44],[-89,-55],[150,-28],[242,24],[158,112],[-135,107]], "#b3b0a1", "#39434a", 2.2);
+  poly([[-127,43],[-63,-134],[155,-13],[92,57]], shade(-109,-100,121,59,[[0,"#f6ead1"],[1,"#c7beab"]]), "#8f9690",1.55);
+  poly([[-63,-134],[155,-13],[70,16],[42,-23]], "#e1d7bc", "#a4a599", 1.25);
+  poly([[-63,-134],[-22,36],[-126,43]], "#d3d5c6", "#a3aca7", 1.2);
+  poly([[-244,26],[-20,62],[242,24],[158,111],[-135,107]], shade(-21,27,17,112,[[0,"#fff2d6"],[1,"#d3c7ac"]]), "#87958f",1.6);
+  poly([[-244,26],[-20,62],[-135,107]], "#e0d9c3", "#9aa7a1",1.15);
+  poly([[-20,62],[242,24],[158,111],[47,97]], "#eddfc5", "#a49e8c",1.3);
+  for (let i = 0; i < 7; i++) {
+    rule(-76 + i*5, -81 + i*9, -35 + i*11, -63+i*10, "#73889172", .95);
+  }
+  for (let i = 0; i < 5; i++) {
+    rule(17+i*3,67+i*5,130+i*1.6,53+i*4,"#778c9766",1);
+  }
+  paint([["M",-241,26],["Q",-109,52,-19,62],["Q",117,57,237,25]], null, "#fcf2d8", 2);
+  paint([["M",-134,108],["Q",47,112,158,112]], null, "#9a907c", 1.5);
+  ctx.restore();
+}
+
+function cup() {
+  shadow(210, 72, 361, 403, .57);
+  ctx.save();
+  ctx.translate(343, 268);
+  ctx.rotate(-.11);
+  const ivory = shade(-172,-104,148,143,[[0,"#f9efce"],[.53,"#eee0ba"],[.83,"#bda786"],[1,"#978570"]]);
+  const handle = [
+    ["M",111,-54],["C",166,-103,232,-72,222,-5],["C",216,40,189,72,115,67],["L",115,35],
+    ["C",174,36,192,11,190,-19],["C",187,-52,158,-56,121,-26],["Z"]
+  ];
+  paint(handle, ivory, "#776e60", 2.2);
+  paint([["M",141,-59],["C",187,-81,214,-59,216,-24]], null, "#fff0cb", 4);
+  const body = [
+    ["M",-161,-86],["C",-148,-23,-127,105,-93,129],["C",-62,151,73,146,101,123],
+    ["C",127,96,136,18,149,-87],["Q",-7,-151,-161,-86],["Z"]
+  ];
+  paint(body, ivory, "#776c5c", 2.3);
+  ctx.save();
+  path(body);
+  ctx.clip();
+  for (const [at,width] of [[-1,4],[12,8],[42,2],[50,3]]) {
+    paint([["M",-157,at-16],["C",-67,at+13,70,at+16,143,at-13]],null,"#66879a",width);
+  }
+  fiber(-159,-130,313,285,1500,519,"#5a6559",.31);
+  ctx.restore();
+  oval(-6,-86,155,47,"#f9edcb","#8f7f63",2.4);
+  oval(-5,-87,143,35,shade(-44,-120,69,-55,[[0,"#b6a78b"],[.55,"#cbbb9d"],[1,"#eadabc"]]),"#a28f71",1.5);
+  paint([["M",-137,-87],["C",-88,-50,81,-44,131,-79]],null,"#ffefcc",3.9);
+  paint([["M",138,-49],["L",147,-44],["L",144,-34],["L",155,-29],["L",157,-22]],
+    null,"#807058",1.8);
+  paint([["M",139,-41],["Q",148,-46,159,-37]],null,"#a36b3d",4.8);
+  paint([["M",140,-42],["Q",148,-46,159,-38]],null,"#e5b775",2.1);
+  ctx.restore();
+}
+
+function ticket() {
+  shadow(251, 91, 360, 373, .51);
+  ctx.save();
+  ctx.translate(356, 265);
+  ctx.rotate(-.154);
+  const card = [
+    ["M",-205,-129],["Q",-219,-127,-217,-113],["L",-216,118],["Q",-215,131,-201,131],
+    ["L",201,131],["Q",215,131,215,119],["L",217,-117],["Q",217,-131,202,-131],["Z"]
+  ];
+  paint(card, shade(-200,-120,201,125,[[0,"#f3e7c2"],[.67,"#e4d6af"],[1,"#bfae8a"]]), "#a3957c",2.3);
+  ctx.save();
+  path(card);
+  ctx.clip();
+  ctx.strokeStyle = "#9c997e";
+  ctx.lineWidth = 1.15;
+  ctx.strokeRect(-199,-114,396,229);
+  ctx.fillStyle = "#674f47";
+  ctx.font = "600 21px Georgia";
+  ctx.fillText("BORROWER’S TICKET", -177, -74);
+  ctx.font = "14px system-ui";
+  ctx.fillText("DATE DUE", -176, -38);
+  ctx.fillText("DATE RETURNED", 25, -38);
+  for (let y = -26; y <= 112; y += 21) rule(-189,y,190,y,"#a6a080",.9);
+  rule(0,-50,0,114,"#928e74",1.05);
+  ctx.save();
+  ctx.rotate(-.045);
+  ctx.font = "16px Georgia";
+  ctx.fillStyle = "#9c5b4b";
+  ctx.fillText("24 OCT 1996", -144, 39);
+  ctx.restore();
+  fiber(-220,-132,444,264,2100,916,"#735e51",.28);
+  ctx.restore();
+  ctx.rotate(.89);
+  ctx.translate(53, -11);
+  const leaf = [
+    ["M",17,98],["Q",-19,77,-33,58],["L",-39,58],["L",-36,48],["L",-47,42],["L",-43,35],
+    ["L",-52,24],["L",-48,19],["L",-55,7],["L",-50,3],["L",-53,-10],["L",-47,-14],
+    ["L",-45,-23],["L",-38,-24],["L",-35,-35],["L",-27,-35],["L",-23,-44],["L",-15,-39],
+    ["Q",-8,-44,1,-57],["Q",19,-47,34,-47],["L",38,-37],["L",46,-39],["L",48,-28],
+    ["L",57,-29],["L",58,-17],["L",65,-16],["L",62,-1],["L",68,2],["L",62,17],
+    ["L",66,21],["L",58,37],["L",59,45],["L",48,60],["Q",40,83,17,98],["Z"]
+  ];
+  ctx.shadowColor = "#3e342b90";
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 7;
+  paint(leaf, shade(-48,-31,68,67,[[0,"#a9a065"],[.48,"#bb8d58"],[.76,"#8d7447"],[1,"#715942"]]), "#716046",1.5);
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.save();
+  path(leaf);
+  ctx.clip();
+  for (let i = 0; i < 8; i++) {
+    const y = 83 - i * 13.7;
+    paint([["M",16,y],["Q",-14,y-11,-48+i*.8,y-30]],null,"#dbc591a0",1);
+    paint([["M",16,y],["Q",41,y-15,68-i*.9,y-29]],null,"#d2b88eb0",1);
+  }
+  fiber(-55,-56,129,161,620,71,"#503f30",.35);
+  ctx.restore();
+  paint([["M",24,136],["C",7,83,18,30,1,-51]],null,"#71583f",3);
+  paint([["M",22,133],["C",8,80,16,30,1,-51]],null,"#e0c58f",1.2);
+  ctx.restore();
+}
+
+function photograph() {
+  shadow(259, 82, 357, 398, .56);
+  ctx.save();
+  ctx.translate(354, 262);
+  ctx.rotate(.109);
+  const paper = shade(-216,-166,211,172,[[0,"#f6edd1"],[.81,"#e3d6b7"],[1,"#b8a78d"]]);
+  poly([[-217,-170],[216,-167],[212,168],[-213,171]],paper,"#928674",2);
+  fiber(-205,-168,413,331,1800,612,"#766a56",.24);
+  const print = [[-197,-150],[197,-149],[194,111],[-196,113]];
+  ctx.save();
+  path([["M",...print[0]],...print.slice(1).map(point=>["L",...point]),["Z"]]);
+  ctx.clip();
+  ctx.fillStyle = shade(-174,-149,173,110,[[0,"#5f7772"],[.64,"#536763"],[1,"#304b4c"]]);
+  ctx.fillRect(-201,-151,402,266);
+  poly([[-197,20],[147,-13],[196,30],[196,113],[-197,113]],"#71847b");
+  poly([[-196,41],[-40,-14],[102,32],[172,110],[-120,109]],"#b8c2a8");
+  poly([[-153,25],[-122,17],[-12,110],[-43,110]],"#748f85");
+  rule(-196,17,192,-19,"#425f5a",4);
+  for (let i = 0; i < 8; i++) rule(-194+4*i,31+i*12,194-i*6,2+i*14,"#7e98907e");
+  for (const [[x1,y1],[x2,y2]] of [
+    [[-17,30],[-29,95]],[[53,39],[65,97]],[[9,20],[11,71]],[[73,27],[82,79]],
+    [[-10,-49],[-17,32]],[[46,-45],[53,39]],[[51,-48],[73,27]],
+  ]) {
+    rule(x1+2,y1+4,x2+7,y2+1,"#334d49",6);
+    rule(x1,y1,x2,y2,"#648277",4.8);
+  }
+  poly([[-21,29],[10,17],[72,27],[54,41]],"#b1b9a2","#496662",2);
+  poly([[-12,-57],[47,-56],[52,-35],[-13,-34]],"#9cae98","#486560",2);
+  rule(-12,-27,50,-29,"#6c8c7c",4.4);
+  rule(-24,92,59,96,"#566e62",3);
+  fiber(-197,-150,394,263,2800,470,"#d8dcc2",.42);
+  ctx.restore();
+  poly(print,null,"#728475",.9);
+  paint([["M",-215,125],["Q",-210,146,-196,153]],null,"#a69b83",1.4);
+  paint([["M",194,-146],["L",211,-145]],null,"#8d8670",.9);
+  ctx.restore();
+}
+
+function selectDrawer() {
+  const match = entries.findIndex(entry => "#" + entry.id === window.location.hash);
+  const index = Math.max(0, match);
+  const entry = entries[index];
+  found.textContent = entry.found;
+  objectTitle.textContent = entry.title;
+  story.textContent = entry.story;
+  drawers.forEach((drawer, position) => {
+    if (index === position) drawer.setAttribute("aria-current", "true");
+    else drawer.removeAttribute("aria-current");
+  });
+  const following = entries[(index + 1) % entries.length];
+  next.href = "#" + following.id;
+  next.textContent = index === entries.length - 1 ? "First drawer ↺" : "Next drawer →";
+  if (ctx) {
+    plate.setAttribute("aria-label", entry.description);
+    tray(entry.colors, 681 + index * 257);
+    entry.draw();
+  } else {
+    plate.hidden = true;
+  }
+}
+
+window.addEventListener("hashchange", selectDrawer);
+selectDrawer();
+</script>
+</body>
+</html>
