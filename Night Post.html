@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eae4d7">
+<title>Night Post</title>
+<style>
+  :root {
+    color: #252b2a;
+    background: #eae4d7;
+    --ink: #252b2a;
+    --muted: #585b52;
+    --rust: #85472e;
+    --line: #bcb3a1;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-width: 290px;
+    min-height: 100vh;
+    font: 16px/1.5 system-ui, sans-serif;
+    background:
+      radial-gradient(ellipse at 2% 12%, #f8f2e7 0, transparent 53%),
+      radial-gradient(ellipse at 92% 91%, #d9d7c8 0, transparent 56%);
+  }
+  button, textarea { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .48; }
+  :focus-visible { outline: 2px solid #884529; outline-offset: 3px; }
+  .page { width: min(1200px, calc(100% - 88px)); margin: 0 auto; padding: 31px 0 25px; }
+  .imprint {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .73rem;
+    font-weight: 650;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .imprint p { margin: 0; }
+  .imprint span { margin-right: .38em; color: var(--rust); }
+  .heading { margin: 28px 0 26px; }
+  h1 {
+    margin: 0 0 11px -.06em;
+    font: 400 clamp(4.2rem, 8.85vw, 8.25rem)/.87 var(--serif);
+    letter-spacing: -.083em;
+  }
+  h1 em { font-weight: 400; color: var(--rust); }
+  .heading p { margin: 0; color: var(--muted); line-height: 1.6; }
+  .studio {
+    display: grid;
+    grid-template-columns: minmax(265px, .42fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 57px);
+    align-items: start;
+  }
+  .controls { min-width: 0; padding-top: 15px; border-top: 1px solid var(--line); }
+  .field-head { display: flex; justify-content: space-between; gap: 9px; align-items: baseline; margin-bottom: 8px; }
+  .field-head label, legend { padding: 0; font: 400 1.52rem/1.15 var(--serif); }
+  .example {
+    border: 0;
+    padding: 3px 0;
+    background: transparent;
+    color: var(--rust);
+    font-size: .8rem;
+    text-decoration: underline;
+    text-underline-offset: .21em;
+  }
+  textarea {
+    display: block;
+    resize: vertical;
+    width: 100%;
+    min-height: 94px;
+    padding: 11px 12px;
+    border: 1px solid #a69b89;
+    border-radius: 4px;
+    color: var(--ink);
+    background: #f9f4e9;
+    font: 1.06rem/1.55 var(--serif);
+  }
+  .field-note { display: flex; justify-content: space-between; gap: 12px; margin: 7px 0 0; color: var(--muted); font-size: .75rem; }
+  .count { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+  fieldset { border: 0; margin: 21px 0 23px; padding: 0; min-width: 0; }
+  legend { margin-bottom: 8px; }
+  .skies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .sky-choice { display: block; position: relative; }
+  .sky-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .sky-choice span {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 3px;
+    border: 1px solid #b1aa9a;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: .77rem;
+    color: var(--ink);
+  }
+  .sky-choice input:checked + span { background: #f9f4e9; border-color: #785d4a; box-shadow: 0 0 0 1px #785d4a inset; }
+  .sky-choice input:focus-visible + span { outline: 2px solid #884529; outline-offset: 3px; }
+  .sky-choice span::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--swatch); }
+  .save {
+    width: 100%;
+    padding: 9px 15px;
+    border: 1px solid #2d3b39;
+    border-radius: 4px;
+    background: #263634;
+    color: #fff6e6;
+    font-size: .9rem;
+  }
+  .save:hover:enabled { background: #3a504b; }
+  .notice { margin: 7px 0 0; min-height: 1.5em; color: var(--muted); font-size: .76rem; }
+  .preview { margin: 0; min-width: 0; }
+  .mat {
+    background: #d3cbba;
+    padding: clamp(8px, 1.3vw, 17px);
+    border: 1px solid #b2a996;
+    box-shadow: 0 11px 32px #4c413420;
+  }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; background: #141d2a; }
+  .caption { display: flex; justify-content: space-between; gap: 13px; margin-top: 9px; color: var(--muted); font-size: .75rem; }
+  .caption a { color: var(--rust); text-underline-offset: 3px; }
+  @media (max-width: 760px) {
+    .page { width: min(580px, calc(100% - 34px)); padding-top: 20px; }
+    .heading { margin: 22px 0 19px; }
+    h1 { font-size: clamp(3.55rem, 12vw, 5.2rem); }
+    .heading p { font-size: .91rem; }
+    .studio { grid-template-columns: 1fr; gap: 13px; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; column-gap: 13px; align-items: start; padding-top: 11px; }
+    .line-field, .notice { grid-column: 1 / -1; }
+    textarea { min-height: 63px; }
+    fieldset { margin: 9px 0 0; }
+    legend { margin-bottom: 5px; font-size: 1.23rem; }
+    .save { align-self: end; }
+    .sky-choice span { font-size: .67rem; gap: 4px; padding: 5px 2px; }
+    .sky-choice span::before { width: 8px; height: 8px; }
+    .notice { margin-top: 3px; min-height: 0; }
+    .notice:empty { display: none; }
+  }
+  @media (max-width: 440px) {
+    .controls { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0 9px; }
+    .save { padding: 6px 2px; font-size: .73rem; }
+    .imprint { font-size: .62rem; }
+  }
+  @media (max-width: 350px) {
+    .controls { grid-template-columns: 1fr; row-gap: 6px; }
+    .save { width: auto; justify-self: start; padding-inline: 11px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="imprint">
+    <p><span aria-hidden="true">✦</span> A little corner</p>
+    <p>Constellation postcards</p>
+  </header>
+  <section class="heading" aria-labelledby="title">
+    <h1 id="title">Night <em>Post</em></h1>
+    <p>Give a line you’d like to keep a sky of its own.</p>
+  </section>
+  <div class="studio">
+    <section class="controls" aria-label="Make a postcard">
+      <div class="line-field">
+        <div class="field-head">
+          <label for="line">Your line</label>
+          <button type="button" class="example" id="example">Try another line</button>
+        </div>
+        <textarea id="line" rows="2" dir="auto" aria-describedby="field-note">There is still light in the window.</textarea>
+        <div class="field-note" id="field-note">
+          <span>The same line makes the same constellation.</span>
+          <span class="count" id="length"></span>
+        </div>
+      </div>
+      <fieldset>
+        <legend>Sky</legend>
+        <div class="skies">
+          <label class="sky-choice" style="--swatch:#263949">
+            <input type="radio" name="sky" value="midnight" checked><span>Midnight</span>
+          </label>
+          <label class="sky-choice" style="--swatch:#794d58">
+            <input type="radio" name="sky" value="dusk"><span>Dusk</span>
+          </label>
+          <label class="sky-choice" style="--swatch:#517b76">
+            <input type="radio" name="sky" value="frost"><span>Frost</span>
+          </label>
+        </div>
+      </fieldset>
+      <button type="button" class="save" id="save">Save postcard as PNG</button>
+      <p class="notice" id="notice" role="status"></p>
+    </section>
+    <figure class="preview">
+      <div class="mat">
+        <canvas id="postcard" width="1200" height="900" role="img" aria-label="Constellation postcard preview">
+          Your browser needs canvas support to draw the constellation postcard.
+        </canvas>
+      </div>
+      <figcaption class="caption"><span>Postcard preview · 1200 × 900 px</span><a href="./Night%20Window.html">Play Night Window ↗</a></figcaption>
+    </figure>
+  </div>
+</main>
+<script>
+"use strict";
+
+const palettes = {
+  midnight: {
+    name: "Midnight", top: "#101922", bottom: "#162839", glow: "#527a9080",
+    haze: "#88b4ce35", border: "#a6c4ca54", ink: "#f6e5bb", stars: "#e5f5ff", link: "#c5e0dc"
+  },
+  dusk: {
+    name: "Dusk", top: "#20182d", bottom: "#583340", glow: "#b06d6c86",
+    haze: "#d491883a", border: "#d5a89e67", ink: "#ffe0b9", stars: "#fff3de", link: "#ffd2b3"
+  },
+  frost: {
+    name: "Frost", top: "#14262c", bottom: "#224640", glow: "#5b9c877f",
+    haze: "#9bdcd536", border: "#9accc268", ink: "#f0eaca", stars: "#e0fff3", link: "#abdcc9"
+  }
+};
+const examples = [
+  "There is still light in the window.",
+  "Take the long way home.",
+  "The kettle is singing again.",
+  "Leave the porch light on.",
+  "The snow made the whole street quiet.",
+  "I saved you a seat."
+];
+const limit = 96;
+const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter() : null;
+const lineInput = document.getElementById("line");
+const lengthLabel = document.getElementById("length");
+const canvas = document.getElementById("postcard");
+const notice = document.getElementById("notice");
+const save = document.getElementById("save");
+const context = canvas.getContext("2d");
+const W = canvas.width;
+const H = canvas.height;
+const center = { x: 600, y: 380 };
+const serif = 'Georgia, "Times New Roman", serif';
+let exampleIndex = 0;
+let sky = "midnight";
+let line = "";
+let fingerprint = 0;
+let frame = null;
+let saving = false;
+
+function characters(value) {
+  return segmenter ? Array.from(segmenter.segment(value), item => item.segment) : Array.from(value);
+}
+
+function hash(value) {
+  let result = 2166136261;
+  for (const character of value) {
+    result = Math.imul(result ^ character.codePointAt(0), 16777619);
+  }
+  return result >>> 0;
+}
+
+function randomFrom(seed) {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let value = Math.imul(state ^ state >>> 15, state | 1);
+    value ^= value + Math.imul(value ^ value >>> 7, value | 61);
+    return ((value ^ value >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function distance(first, second) {
+  return Math.hypot(first.x - second.x, first.y - second.y);
+}
+
+function makeConstellation(seed) {
+  const random = randomFrom(seed);
+  const count = 6 + Math.floor(random() * 5);
+  const stars = [];
+  const slant = (random() - .5) * 230;
+  for (let column = 0; column < count; column++) {
+    const fraction = column / (count - 1);
+    const x = 225 + 750 * fraction + (random() - .5) * 38;
+    const y = center.y + (fraction - .5) * slant + (random() - .5) * 330;
+    stars.push({ x, y, size: 2 + random() * 3 });
+  }
+  stars[Math.floor(random() * stars.length)].size = 8;
+
+  // Connect each new star by the shortest edge to the stars already connected.
+  const connected = [stars[0]];
+  const remaining = stars.slice(1);
+  const edges = [];
+  while (remaining.length) {
+    let closest = Infinity;
+    let from = connected[0];
+    let next = 0;
+    for (const star of connected) {
+      remaining.forEach((candidate, index) => {
+        const span = distance(star, candidate);
+        if (span < closest) {
+          closest = span;
+          from = star;
+          next = index;
+        }
+      });
+    }
+    const [to] = remaining.splice(next, 1);
+    connected.push(to);
+    edges.push([from, to]);
+  }
+  return { stars, edges };
+}
+
+function strokeLine(x1, y1, x2, y2) {
+  context.beginPath();
+  context.moveTo(x1, y1);
+  context.lineTo(x2, y2);
+  context.stroke();
+}
+
+function dot(x, y, radius) {
+  context.beginPath();
+  context.arc(x, y, radius, 0, 2 * Math.PI);
+  context.fill();
+}
+
+function flare(x, y, radius) {
+  context.beginPath();
+  context.moveTo(x, y - radius);
+  context.quadraticCurveTo(x + radius * .14, y - radius * .14, x + radius * .68, y);
+  context.quadraticCurveTo(x + radius * .14, y + radius * .14, x, y + radius);
+  context.quadraticCurveTo(x - radius * .14, y + radius * .14, x - radius * .68, y);
+  context.quadraticCurveTo(x - radius * .14, y - radius * .14, x, y - radius);
+  context.fill();
+}
+
+function drawGround(palette) {
+  const shade = context.createLinearGradient(0, 0, 0, H);
+  shade.addColorStop(0, palette.top);
+  shade.addColorStop(1, palette.bottom);
+  context.fillStyle = shade;
+  context.fillRect(0, 0, W, H);
+
+  context.save();
+  context.translate(center.x, center.y);
+  context.scale(1.58, 1);
+  const glow = context.createRadialGradient(0, 0, 0, 0, 0, 361);
+  glow.addColorStop(0, palette.glow);
+  glow.addColorStop(.58, palette.haze);
+  glow.addColorStop(1, "#00000000");
+  context.fillStyle = glow;
+  context.fillRect(-580, -375, 1160, 795);
+  context.restore();
+
+  const random = randomFrom(37546);
+  context.fillStyle = palette.stars;
+  for (let i = 0; i < 3900; i++) {
+    context.globalAlpha = .018 + random() * .07;
+    const x = random() * W;
+    const y = random() * H;
+    context.fillRect(x, y, .6 + random() * 1.2, .6 + random() * 1.2);
+  }
+  for (let i = 0; i < 164; i++) {
+    context.globalAlpha = .13 + random() * .46;
+    const x = 90 + random() * (W - 180);
+    const y = 131 + random() * 498;
+    dot(x, y, .45 + random() * 1.24);
+  }
+  context.globalAlpha = 1;
+}
+
+function drawFrame(palette) {
+  context.strokeStyle = palette.border;
+  context.lineWidth = 1.4;
+  context.strokeRect(29, 29, W - 58, H - 58);
+  context.strokeRect(40, 40, W - 80, H - 80);
+
+  context.save();
+  context.globalAlpha = .42;
+  for (const radius of [108, 187, 258]) {
+    context.beginPath();
+    context.ellipse(center.x, center.y, radius * 1.76, radius, 0, 0, 2 * Math.PI);
+    context.stroke();
+  }
+  context.setLineDash([2, 9]);
+  strokeLine(center.x, 120, center.x, 637);
+  strokeLine(114, center.y, 1086, center.y);
+  context.restore();
+
+  context.strokeStyle = palette.border;
+  strokeLine(94, 673, 1106, 673);
+  context.fillStyle = palette.ink;
+  flare(center.x, 673, 11);
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.font = "600 20px system-ui, sans-serif";
+  context.fillText("N I G H T   P O S T", center.x, 88);
+}
+
+function drawConstellation(seed, palette) {
+  const { stars, edges } = makeConstellation(seed);
+  context.save();
+  context.lineWidth = 1.7;
+  context.strokeStyle = palette.link;
+  context.globalAlpha = .68;
+  for (const [first, second] of edges) {
+    strokeLine(first.x, first.y, second.x, second.y);
+  }
+  context.globalAlpha = 1;
+  context.fillStyle = palette.ink;
+  for (const star of stars) {
+    context.shadowColor = palette.stars;
+    context.shadowBlur = 17 + star.size * 2;
+    flare(star.x, star.y, star.size * 2.7);
+    context.shadowBlur = 0;
+    context.fillStyle = palette.stars;
+    dot(star.x, star.y, Math.max(1.2, star.size * .53));
+    context.fillStyle = palette.ink;
+  }
+  context.restore();
+}
+
+function wrap(value, width) {
+  const lines = [];
+  let current = "";
+  for (const word of value.split(" ")) {
+    const joined = current ? current + " " + word : word;
+    if (context.measureText(joined).width <= width) {
+      current = joined;
+      continue;
+    }
+    if (current) lines.push(current);
+    current = "";
+    for (const character of characters(word)) {
+      const extended = current + character;
+      if (current && context.measureText(extended).width > width) {
+        lines.push(current);
+        current = character;
+      } else {
+        current = extended;
+      }
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+function drawCaption(value, palette) {
+  if (!value) return;
+  context.fillStyle = palette.ink;
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  let lines;
+  let size = 51;
+  while (true) {
+    context.font = `italic ${size}px ${serif}`;
+    lines = wrap(value, 990);
+    if (lines.length <= 2 || size <= 23) break;
+    size -= 2;
+  }
+  const spacing = Math.min(size * 1.16, 110 / Math.max(1, lines.length - 1));
+  const start = 761 - (lines.length - 1) * spacing / 2;
+  lines.forEach((part, index) => context.fillText(part, center.x, start + index * spacing, 990));
+}
+
+function render() {
+  frame = null;
+  if (!context) return;
+  const palette = palettes[sky];
+  drawGround(palette);
+  drawFrame(palette);
+  if (line) drawConstellation(fingerprint, palette);
+  drawCaption(line, palette);
+  canvas.setAttribute("aria-label", line
+    ? `${palette.name} constellation postcard for “${line}”`
+    : `Blank postcard in the ${palette.name.toLowerCase()} palette`);
+}
+
+function queueRender() {
+  if (frame === null) frame = requestAnimationFrame(render);
+}
+
+function updateLine(composing = false) {
+  const parts = characters(lineInput.value);
+  const limited = parts.slice(0, limit).join("");
+  if (!composing && parts.length > limit) lineInput.value = limited;
+  lengthLabel.textContent = `${Math.min(parts.length, limit)}/${limit}`;
+  line = limited.normalize("NFC").trim().replace(/\s+/gu, " ");
+  fingerprint = hash(line);
+  save.disabled = !context || !line || saving;
+  if (context) notice.textContent = "";
+  queueRender();
+}
+
+lineInput.addEventListener("input", event => updateLine(event.isComposing));
+lineInput.addEventListener("compositionend", () => updateLine());
+document.getElementById("example").addEventListener("click", () => {
+  exampleIndex = (exampleIndex + 1) % examples.length;
+  lineInput.value = examples[exampleIndex];
+  updateLine();
+});
+document.querySelectorAll('input[name="sky"]').forEach(option => {
+  option.addEventListener("change", () => {
+    sky = option.value;
+    if (context) notice.textContent = "";
+    queueRender();
+  });
+});
+
+save.addEventListener("click", () => {
+  if (!context || !line || saving) return;
+  saving = true;
+  save.disabled = true;
+  if (frame !== null) cancelAnimationFrame(frame);
+  render();
+  const filename = `night-post-${sky}-${fingerprint.toString(16).padStart(8, "0")}.png`;
+  canvas.toBlob(blob => {
+    saving = false;
+    save.disabled = !line;
+    if (!blob) {
+      notice.textContent = "The PNG couldn’t be made. Try saving again.";
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    notice.textContent = "PNG ready. Check your browser’s downloads.";
+  }, "image/png");
+});
+
+if (!context) notice.textContent = "This browser couldn’t start the postcard preview.";
+updateLine();
+</script>
+</body>
+</html>

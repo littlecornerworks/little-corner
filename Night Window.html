@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111a24">
+<title>Night Window</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --sky: #111a24;
+    --ink: #eae8de;
+    --muted: #a9b5b8;
+    --gold: #f0cd88;
+    --mint: #a8e6d9;
+    --line: #394750;
+    --serif: Georgia, "Times New Roman", serif;
+    --dots: radial-gradient(circle, #c0dac355 1px, transparent 1.5px);
+  }
+  * { box-sizing: border-box; }
+  body {
+    min-width: 290px;
+    min-height: 100vh;
+    margin: 0;
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse at 68% 7%, #31484c 0, transparent 42%),
+      radial-gradient(ellipse at 9% 97%, #202c42 0, transparent 45%),
+      var(--sky);
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  button { font: inherit; }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+  [hidden] { display: none !important; }
+  .room { width: min(1120px, calc(100% - 88px)); margin: 0 auto; padding: 38px 0 25px; }
+  .masthead, .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    color: var(--muted);
+  }
+  .masthead { padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+  .masthead p, .footer p { margin: 0; }
+  .masthead p { font-size: .73rem; font-weight: 650; letter-spacing: .18em; text-transform: uppercase; }
+  .masthead .collection { color: var(--gold); }
+  .collection span { margin-right: .55em; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, .48fr); align-items: end; gap: 36px; margin: 38px 0 33px; }
+  h1 { margin: 0; font: 400 clamp(3.55rem, 8.6vw, 7.15rem)/.94 var(--serif); letter-spacing: -.083em; }
+  h1 em { font-weight: 400; color: var(--gold); }
+  .intro { max-width: 31ch; margin: 0 0 .11em; color: #cdd5d1; font-size: .98rem; line-height: 1.65; }
+  .workbench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(235px, .41fr); gap: 22px; align-items: start; }
+  .instrument, .controls { min-width: 0; border: 1px solid var(--line); border-radius: 12px; }
+  .instrument { background: #101b25e6; box-shadow: 0 18px 62px #060e1540; overflow: hidden; }
+  .instrument-top, .instrument-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 19px; }
+  .instrument-top { min-height: 48px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .76rem; letter-spacing: .09em; text-transform: uppercase; }
+  .instrument-top p, .instrument-bottom p { margin: 0; }
+  .star-count { white-space: nowrap; color: var(--gold); }
+  .star-count span { margin-right: .35em; }
+  .glass-surround {
+    position: relative;
+    padding: 21px 28px;
+    background-color: #162631;
+    background-image: var(--dots);
+    background-size: 15px 15px;
+  }
+  .board {
+    position: relative;
+    width: 100%;
+    background: #162830;
+    border: 1px solid #536565;
+    box-shadow: 0 0 0 5px #0e1b244d, 0 0 22px #0005 inset;
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(6, minmax(0, 1fr));
+    aspect-ratio: 8 / 5.2;
+  }
+  .cell {
+    display: grid;
+    place-items: center;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    border: 0;
+    border-right: 1px solid #829ba32b;
+    border-bottom: 1px solid #829ba32b;
+    border-radius: 0;
+    background: #15252f5c;
+    padding: 0;
+  }
+  .cell:nth-child(8n) { border-right: 0; }
+  .cell:nth-last-child(-n+8) { border-bottom: 0; }
+  .cell:nth-child(3n+1) { background-color: #263d4550; }
+  .cell:nth-child(5n+2) { background-color: #263e513d; }
+  .cell.mirror { cursor: pointer; background-color: #2b414951; touch-action: manipulation; }
+  .cell.mirror:hover { background-color: #749a9a44; }
+  .cell.mirror:focus-visible { z-index: 3; outline-offset: -3px; }
+  .mirror::before {
+    content: "";
+    position: absolute;
+    width: 57%;
+    height: 6px;
+    max-height: 14%;
+    min-height: 3px;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #84a1a0, #e0ede5 48%, #9bb9b4);
+    box-shadow: 0 1px 5px #09181b, 0 0 0 1px #bcd1ca50;
+    transform: rotate(45deg);
+    transition: transform 165ms ease, box-shadow 140ms ease;
+  }
+  .mirror.rising::before { transform: rotate(-45deg); }
+  .mirror.hint { background: #cba7653b; box-shadow: 0 0 0 2px var(--gold) inset; }
+  .mirror.hint::before { box-shadow: 0 0 12px var(--gold); }
+  .star {
+    color: #b6a276;
+    font: 1.6rem/1 var(--serif);
+    transform: scale(.85);
+    transition: color 170ms ease, transform 170ms ease, text-shadow 170ms ease;
+  }
+  .cell.lit .star { color: #fff3bd; transform: scale(1.05); text-shadow: 0 0 8px #f4bf66, 0 0 17px #e6a653; }
+  .beam { position: absolute; width: 100%; height: 100%; inset: 0; z-index: 2; pointer-events: none; }
+  .port {
+    position: absolute;
+    z-index: 4;
+    top: var(--port-y);
+    width: 18px;
+    height: 18px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .port::before { content: ""; width: 6px; height: 6px; border-radius: 50%; }
+  .port.inlet { left: -21px; background: #407772; }
+  .port.inlet::before { background: #d7fff1; box-shadow: 0 0 8px 3px #8ce2d2; }
+  .port.outlet { right: -21px; border: 1px solid #b09a6e; background: #1b2b32; }
+  .port.outlet::before { background: #b09a6e; }
+  .port.outlet.reached { border-color: #ebc781; }
+  .port.outlet.reached::before { background: #ffedb9; box-shadow: 0 0 8px 3px #eebc67; }
+  .instrument-bottom { min-height: 49px; border-top: 1px solid var(--line); color: #c3ccca; font-size: .84rem; }
+  .instrument-bottom .outcome { color: var(--mint); }
+  .moves { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .controls { padding: 17px; background: #17252ddd; }
+  .controls h2 { margin: 2px 0 8px 2px; font: 400 1.63rem/1.15 var(--serif); }
+  .panes { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; }
+  .pane-button {
+    display: grid;
+    grid-template-columns: 2.15em 1fr 1.2em;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 8px 9px;
+    cursor: pointer;
+    color: #d6dddb;
+    text-align: left;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+  }
+  .pane-button:hover { background: #42616a36; }
+  .pane-button[aria-pressed="true"] { border-color: #627776; background: #354c50; color: #faf4e5; }
+  .pane-number { display: grid; place-items: center; height: 2.15em; border: 1px solid #77918d66; border-radius: 4px; color: var(--gold); font: .9rem var(--serif); }
+  .pane-name { font-size: .89rem; font-weight: 600; }
+  .pane-mark { color: var(--gold); text-align: center; font-size: .87rem; }
+  .tools { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .action { padding: 5px 9px; color: #d2e0db; border: 1px solid #546a6e; background: #1c3038; font-size: .78rem; border-radius: 5px; cursor: pointer; }
+  .action:hover { background: #304951; }
+  .action:disabled { opacity: .48; cursor: default; }
+  .next { margin-top: 9px; color: #ffedc5; border-color: #a29068; background: #393b31; }
+  .aside-note { margin: 11px 1px 1px; color: var(--muted); font-size: .82rem; }
+  .aside-note.finished { color: var(--gold); }
+  .footer { margin-top: 21px; border-top: 1px solid var(--line); padding-top: 12px; font-size: .77rem; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; }
+  .legend span { white-space: nowrap; }
+  .legend i { display: inline-block; margin-right: 4px; font-style: normal; color: var(--gold); }
+  .legend .source-symbol { color: var(--mint); }
+  @media (max-width: 760px) {
+    .room { width: min(620px, calc(100% - 34px)); padding-top: 22px; }
+    .hero { grid-template-columns: 1fr; gap: 14px; margin: 28px 0 22px; }
+    h1 { font-size: clamp(3.1rem, 11vw, 5.4rem); }
+    .intro { max-width: 47ch; font-size: .9rem; }
+    .workbench { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+    .glass-surround { padding: 15px 24px; }
+    .instrument-top, .instrument-bottom { padding: 9px 12px; min-height: 41px; }
+    .controls { padding: 12px; }
+    .panes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    .pane-button { grid-template-columns: 1fr auto; gap: 3px 4px; padding: 6px; }
+    .pane-number { justify-self: start; width: 1.85em; height: 1.65em; }
+    .pane-name { grid-row: 2; grid-column: span 2; font-size: .75rem; }
+    .tools { margin-top: 11px; padding-top: 10px; }
+    .footer { align-items: flex-start; }
+  }
+  @media (max-width: 380px) {
+    .room { width: calc(100% - 22px); }
+    .masthead p, .footer { font-size: .65rem; }
+    .star { font-size: 1.1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="room">
+  <header class="masthead">
+    <p class="collection"><span aria-hidden="true">✦</span> A little corner</p>
+    <p>A puzzle in three panes</p>
+  </header>
+  <section class="hero" aria-labelledby="title">
+    <h1 id="title">Night <em>Window</em></h1>
+    <p class="intro">Turn the mirrors to carry a beam across the glass. Pass through every star, then send the light into the gold ring.</p>
+  </section>
+  <div class="workbench">
+    <section class="instrument" aria-label="Puzzle board">
+      <header class="instrument-top">
+        <p id="pane-label"></p>
+        <p class="star-count"><span aria-hidden="true">✦</span><strong id="star-count"></strong></p>
+      </header>
+      <div class="glass-surround">
+        <div class="board" id="board">
+          <div class="tiles" id="tiles" role="group" aria-labelledby="pane-label"></div>
+          <canvas class="beam" id="beam" aria-hidden="true"></canvas>
+          <span class="port inlet" id="inlet" aria-hidden="true"></span>
+          <span class="port outlet" id="outlet" aria-hidden="true"></span>
+        </div>
+      </div>
+      <footer class="instrument-bottom">
+        <p id="status" role="status"></p>
+        <p id="moves" class="moves"></p>
+      </footer>
+    </section>
+    <aside class="controls" aria-labelledby="panes-heading">
+      <h2 id="panes-heading">The panes</h2>
+      <ol class="panes" id="panes"></ol>
+      <div class="tools">
+        <button class="action" id="hint" type="button">Hint</button>
+        <button class="action" id="reset" type="button">Reset pane</button>
+      </div>
+      <button class="action next" id="next" type="button" hidden>Next unlit pane →</button>
+      <p class="aside-note" id="note">Select any pane. Your turns stay in place as you switch.</p>
+    </aside>
+  </div>
+  <footer class="footer">
+    <p class="legend"><span><i class="source-symbol" aria-hidden="true">●</i> Light source</span><span><i aria-hidden="true">✦</i> Star</span><span><i aria-hidden="true">◎</i> Exit</span></p>
+    <p>Made for this folder.</p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+const columns = 8;
+const rows = 6;
+const panes = [
+  {
+    title: "First glimmer",
+    entry: 4,
+    exit: 3,
+    glass: ["........", "..a.*a..", "..*.....", "....bb*.", ".*b.....", "........"],
+    answer: [[2, 4, "a"], [2, 1, "a"], [5, 1, "b"], [5, 3, "b"]]
+  },
+  {
+    title: "After hours",
+    entry: 2,
+    exit: 3,
+    glass: ["...b.*b.", ".....a..", ".b.*..*.", "...b...*", ".*..b...", ".a..*.b."],
+    answer: [[1, 2, "b"], [1, 5, "b"], [6, 5, "a"], [6, 0, "b"], [3, 0, "a"], [3, 3, "b"]]
+  },
+  {
+    title: "The long way home",
+    entry: 5,
+    exit: 5,
+    glass: ["..a.*..a", "b..*.b..", ".a*...b*", "*..b..*a", "..a**b.b", "b..b..*."],
+    answer: [[0, 5, "a"], [0, 1, "a"], [5, 1, "b"], [5, 4, "a"], [2, 4, "b"],
+      [2, 0, "a"], [7, 0, "b"], [7, 3, "a"], [3, 3, "a"], [3, 5, "b"]]
+  }
+];
+const directions = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const reflections = { a: [3, 2, 1, 0], b: [1, 0, 3, 2] };
+const position = (x, y) => y * columns + x;
+const startingCells = pane => [...pane.glass.join("")];
+const states = panes.map(pane => ({ cells: startingCells(pane), moves: 0, completed: false }));
+const ui = Object.fromEntries(
+  ["pane-label", "star-count", "board", "tiles", "beam", "inlet", "outlet", "status",
+    "moves", "panes", "hint", "reset", "next", "note"].map(id => [id, document.getElementById(id)])
+);
+const canvasContext = ui.beam.getContext("2d");
+let activePane = 0;
+let hintedIndex = null;
+let tileElements = [];
+let currentRoute;
+
+function traceBeam(pane, cells) {
+  const points = [[0, pane.entry + 0.5]];
+  const lit = new Set();
+  const visited = new Set();
+  let x = 0;
+  let y = pane.entry;
+  let direction = 0;
+
+  while (x >= 0 && x < columns && y >= 0 && y < rows) {
+    const index = position(x, y);
+    points.push([x + 0.5, y + 0.5]);
+    const visit = index * directions.length + direction;
+    if (visited.has(visit)) return { points, lit, reached: false, loop: true };
+    visited.add(visit);
+
+    const cell = cells[index];
+    if (cell === "*") lit.add(index);
+    if (cell in reflections) direction = reflections[cell][direction];
+    const [dx, dy] = directions[direction];
+    x += dx;
+    y += dy;
+  }
+
+  points.push([Math.min(columns, Math.max(0, x + 0.5)), Math.min(rows, Math.max(0, y + 0.5))]);
+  return { points, lit, reached: x === columns && y === pane.exit, loop: false };
+}
+
+function drawBeam() {
+  if (!canvasContext || !currentRoute) return;
+  const width = ui.beam.clientWidth;
+  const height = ui.beam.clientHeight;
+  const scale = window.devicePixelRatio || 1;
+  ui.beam.width = Math.round(width * scale);
+  ui.beam.height = Math.round(height * scale);
+  const ctx = canvasContext;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.beginPath();
+  for (const [index, [x, y]] of currentRoute.points.entries()) {
+    const px = x * width / columns;
+    const py = y * height / rows;
+    if (index === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "#75e3ce36";
+  ctx.lineWidth = 9;
+  ctx.shadowColor = "#8fffea";
+  ctx.shadowBlur = 12 * scale;
+  ctx.stroke();
+  ctx.strokeStyle = "#92e8d795";
+  ctx.lineWidth = 4;
+  ctx.shadowBlur = 0;
+  ctx.stroke();
+  ctx.strokeStyle = "#d5fff3";
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+}
+
+function updatePane(message) {
+  const pane = panes[activePane];
+  const state = states[activePane];
+  const total = state.cells.filter(cell => cell === "*").length;
+  currentRoute = traceBeam(pane, state.cells);
+  const { lit, reached, loop } = currentRoute;
+  const solved = reached && lit.size === total;
+  if (solved) state.completed = true;
+
+  tileElements.forEach((element, index) => {
+    const cell = state.cells[index];
+    element.classList.toggle("lit", lit.has(index));
+    element.classList.toggle("hint", index === hintedIndex);
+    if (cell in reflections) {
+      element.classList.toggle("rising", cell === "a");
+      const direction = cell === "a" ? "rising to the right" : "falling to the right";
+      element.setAttribute("aria-label", `Mirror in row ${Math.floor(index / columns) + 1}, column ${index % columns + 1}, ${direction}`);
+    }
+  });
+
+  ui.outlet.classList.toggle("reached", reached);
+  ui["star-count"].textContent = `${lit.size} of ${total} stars lit`;
+  ui.moves.textContent = `${state.moves} ${state.moves === 1 ? "turn" : "turns"}`;
+  let status = "The beam leaves the glass.";
+  if (loop) status = "The beam loops inside the glass.";
+  if (reached) status = "The beam reached the exit. A few stars are still dark.";
+  if (solved) status = "Every star is lit. Light is through.";
+  ui.status.classList.toggle("outcome", solved);
+  ui.status.textContent = message ?? status;
+  ui.hint.disabled = solved;
+  ui.reset.disabled = state.moves === 0 && hintedIndex === null;
+
+  const allComplete = states.every(item => item.completed);
+  ui.next.hidden = !solved || allComplete;
+  ui.note.classList.toggle("finished", allComplete);
+  ui.note.textContent = allComplete
+    ? "All three panes are lit. Somewhere, a window is glowing."
+    : "Select any pane. Your turns stay in place as you switch.";
+  panes.forEach((item, index) => {
+    const button = ui.panes.children[index].firstElementChild;
+    button.setAttribute("aria-pressed", String(index === activePane));
+    button.setAttribute("aria-label", states[index].completed ? `${item.title}, solved` : item.title);
+    button.lastElementChild.textContent = states[index].completed ? "✓" : "";
+  });
+  drawBeam();
+}
+
+function createTile(cell, index) {
+  const mirror = cell in reflections;
+  const tile = document.createElement(mirror ? "button" : "div");
+  tile.className = "cell";
+  if (mirror) {
+    tile.type = "button";
+    tile.classList.add("mirror");
+    tile.addEventListener("click", () => {
+      const state = states[activePane];
+      state.cells[index] = state.cells[index] === "a" ? "b" : "a";
+      state.moves += 1;
+      hintedIndex = null;
+      updatePane();
+    });
+  } else {
+    tile.setAttribute("aria-hidden", "true");
+    if (cell === "*") {
+      const star = document.createElement("span");
+      star.className = "star";
+      star.textContent = "✦";
+      tile.append(star);
+    }
+  }
+  return tile;
+}
+
+function selectPane(index) {
+  activePane = index;
+  hintedIndex = null;
+  const pane = panes[index];
+  ui["pane-label"].textContent = `Pane ${index + 1} · ${pane.title}`;
+  ui.inlet.style.setProperty("--port-y", `${(pane.entry + 0.5) / rows * 100}%`);
+  ui.outlet.style.setProperty("--port-y", `${(pane.exit + 0.5) / rows * 100}%`);
+  tileElements = states[index].cells.map(createTile);
+  ui.tiles.replaceChildren(...tileElements);
+  updatePane();
+}
+
+panes.forEach((pane, index) => {
+  const row = document.createElement("li");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "pane-button";
+  const numeral = document.createElement("span");
+  numeral.className = "pane-number";
+  numeral.textContent = ["I", "II", "III"][index];
+  numeral.setAttribute("aria-hidden", "true");
+  const name = document.createElement("span");
+  name.className = "pane-name";
+  name.textContent = pane.title;
+  const mark = document.createElement("span");
+  mark.className = "pane-mark";
+  mark.setAttribute("aria-hidden", "true");
+  button.append(numeral, name, mark);
+  button.addEventListener("click", () => {
+    if (activePane !== index) selectPane(index);
+  });
+  row.append(button);
+  ui.panes.append(row);
+});
+
+ui.hint.addEventListener("click", () => {
+  const state = states[activePane];
+  const turn = panes[activePane].answer.find(([x, y, angle]) => state.cells[position(x, y)] !== angle);
+  if (!turn) return;
+  const [x, y] = turn;
+  hintedIndex = position(x, y);
+  updatePane(`Try the highlighted mirror in row ${y + 1}, column ${x + 1}.`);
+  tileElements[hintedIndex].focus();
+});
+
+ui.reset.addEventListener("click", () => {
+  const state = states[activePane];
+  state.cells = startingCells(panes[activePane]);
+  state.moves = 0;
+  hintedIndex = null;
+  updatePane("Pane reset.");
+  ui.hint.focus();
+});
+
+ui.next.addEventListener("click", () => {
+  const order = panes.map((_, offset) => (activePane + offset + 1) % panes.length);
+  const next = order.find(index => !states[index].completed);
+  if (next === undefined) return;
+  selectPane(next);
+  ui.panes.children[next].firstElementChild.focus();
+});
+
+selectPane(0);
+new ResizeObserver(drawBeam).observe(ui.board);
+</script>
+</body>
+</html>

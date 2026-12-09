@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172631">
+<meta name="description" content="A small collection of puzzles, postcards, and illustrated stories.">
+<title>A Little Corner</title>
+<style>
+  :root {
+    color-scheme: dark;
+    color: #f3eadb;
+    background: #172631;
+    --muted: #becac6;
+    --gold: #efc886;
+    --rule: #a7b9b452;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-width: 290px;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 87% 2%, #365157, transparent 53%), #172631;
+    font: 16px/1.6 system-ui, sans-serif;
+  }
+  main { width: min(1050px, calc(100% - 72px)); margin: 0 auto; padding: 29px 0 46px; }
+  p, figure { margin: 0; }
+  a { color: var(--gold); text-underline-offset: .26em; }
+  a:hover { color: #fff0c8; }
+  a:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+  .masthead { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); color: var(--muted); font-size: .73rem; }
+  .masthead a { color: inherit; }
+  .star { color: var(--gold); font-size: 1rem; line-height: 1; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .93fr); align-items: center; gap: 35px; margin: 31px 0; }
+  h1 { margin: 0 0 17px -.035em; font: 400 clamp(3.35rem, 8.2vw, 6.58rem)/.93 var(--serif); letter-spacing: -.075em; }
+  h1 em { font-weight: 400; color: var(--gold); }
+  .intro { max-width: 33ch; color: var(--muted); }
+  figure { border: 1px solid var(--rule); padding: 7px; background: #101b25b8; box-shadow: 0 14px 28px #0e19263c; }
+  figure img { display: block; width: 100%; height: auto; }
+  .collection { padding: 0; margin: 0; list-style: none; border-top: 1px solid var(--rule); }
+  .piece { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 26px; align-items: center; padding: 17px 0; border-bottom: 1px solid var(--rule); }
+  h2 { margin: 0 0 3px; font: 400 clamp(1.38rem, 3.2vw, 1.85rem)/1.15 var(--serif); }
+  .piece p { color: var(--muted); font-size: .88rem; }
+  .actions { display: flex; gap: 14px; flex-wrap: wrap; font-size: .87rem; }
+  @media (max-width: 670px) {
+    main { width: min(500px, calc(100% - 34px)); padding-top: 18px; }
+    .hero { grid-template-columns: 1fr; gap: 19px; margin: 24px 0; }
+    h1 { margin-bottom: 10px; }
+    .piece { grid-template-columns: 1fr; padding: 13px 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <span class="star" aria-hidden="true">✦</span>
+    <a href="https://github.com/littlecornerworks/little-corner">View on GitHub</a>
+  </header>
+  <section class="hero" aria-labelledby="title">
+    <div>
+      <h1 id="title">A Little <em>Corner</em></h1>
+      <p class="intro">A small collection of puzzles, postcards, and illustrated stories.</p>
+    </div>
+    <figure>
+      <img src="A%20postcard%20from%20the%20corner.png" width="1200" height="900"
+        alt="A constellation with the caption ‘There is still light in the window.’">
+    </figure>
+  </section>
+  <ul class="collection" aria-label="The collection">
+    <li class="piece">
+      <div>
+        <h2>Night Window</h2>
+        <p>Turn mirrors to guide a beam through three panes of glass.</p>
+      </div>
+      <div class="actions"><a href="Night%20Window.html">Play the puzzle</a></div>
+    </li>
+    <li class="piece">
+      <div>
+        <h2>Night Post</h2>
+        <p>Turn a line you’d like to keep into a constellation postcard.</p>
+      </div>
+      <div class="actions"><a href="Night%20Post.html">Make a postcard</a></div>
+    </li>
+    <li class="piece">
+      <div>
+        <h2>The Lamp on the Landing</h2>
+        <p>An illustrated story about a stairwell and the notes neighbours leave.</p>
+      </div>
+      <div class="actions">
+        <a href="The%20Lamp%20on%20the%20Landing/The%20Lamp%20on%20the%20Landing.pdf">Read the story</a>
+        <a href="The%20Lamp%20on%20the%20Landing/The%20Lamp%20on%20the%20Landing%20-%20A4%20foldout.pdf">Print and fold</a>
+      </div>
+    </li>
+  </ul>
+</main>
+</body>
+</html>
