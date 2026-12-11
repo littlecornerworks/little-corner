@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e9e1d1">
+<meta name="description" content="An illustrated interactive novella about finding a missing tram stop and deciding what should happen to it.">
+<title>The Second Timetable | A Little Corner</title>
+<link rel="stylesheet" href="style.css">
+<script src="story.js" defer></script>
+<script src="illustrations.js" defer></script>
+<script src="game.js" defer></script>
+</head>
+<body>
+<main class="room">
+  <header class="masthead">
+    <a href="../index.html">← A Little Corner</a>
+    <p>An illustrated interactive novella</p>
+  </header>
+  <div class="title-row">
+    <h1>The Second <em>Timetable</em></h1>
+    <p>Ride the late tram along the river line. Find the stop that disappeared from the printed timetable and decide what belongs on the next one.</p>
+  </div>
+  <noscript><p class="notice">Enable JavaScript to ride the route and read the story.</p></noscript>
+  <div class="layout" id="app">
+    <aside class="guide" aria-label="Route and progress">
+      <header class="chapter">
+        <p class="eyebrow" id="chapter-number">Chapter 1 of 5</p>
+        <h2 id="chapter-title">The late shift</h2>
+        <p id="chapter-task">Pick up the missing-stop file at West Depot.</p>
+      </header>
+      <nav class="route" id="route" aria-label="Tram stops" tabindex="-1">
+        <ul class="stops" id="stops"></ul>
+      </nav>
+      <button class="notebook-button" id="notebook-button" type="button" aria-pressed="false">
+        <span>Notebook</span><span class="notebook-count" id="notebook-count">0 notes</span>
+      </button>
+      <div class="save-row">
+        <p id="save-state"></p>
+        <button class="text-button" type="button" id="restart" hidden>Start again</button>
+      </div>
+    </aside>
+    <div class="workspace">
+      <article class="scene" id="scene" aria-labelledby="scene-title">
+        <div class="panorama">
+          <canvas id="art" width="1000" height="420" role="img"></canvas>
+        </div>
+        <div class="reading">
+          <p class="eyebrow" id="scene-kicker"></p>
+          <h2 id="scene-title" tabindex="-1">West Depot</h2>
+          <div class="prose" id="scene-copy"></div>
+          <div id="scene-actions" class="scene-actions"></div>
+          <a class="route-return" href="#route">Back to the stops ↑</a>
+        </div>
+      </article>
+      <section class="scene journal" id="journal" aria-labelledby="journal-title" hidden>
+        <div class="reading">
+          <button class="text-button back" id="back-to-stop" type="button">← Back to the stop</button>
+          <h2 id="journal-title" tabindex="-1">Notebook</h2>
+          <div id="journal-copy"></div>
+        </div>
+      </section>
+      <p class="live" id="announcement" role="status"></p>
+    </div>
+  </div>
+</main>
+<dialog id="restart-dialog" aria-labelledby="restart-title">
+  <h2 id="restart-title">Start a new shift?</h2>
+  <p>This clears your saved route in this browser.</p>
+  <form method="dialog" class="dialog-actions">
+    <button class="button secondary" value="cancel" autofocus>Keep this route</button>
+    <button class="button" value="restart">Start again</button>
+  </form>
+</dialog>
+</body>
+</html>

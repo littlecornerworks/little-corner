@@ -4,6 +4,7 @@ A collection of small things made for this folder.
 
 [Visit A Little Corner](https://littlecornerworks.github.io/little-corner/) to open the projects in a browser.
 
+- [The Second Timetable](The%20Second%20Timetable/index.html) is an illustrated interactive novella with five chapters, two investigations, and three endings.
 - [Three Letters Before Dawn](Three%20Letters%20Before%20Dawn/index.html) is an illustrated story puzzle about delivering three envelopes in a canal neighbourhood.
 - [Lost Property](Lost%20Property.html) is a cabinet of six illustrated objects, each with a small story.
 - [The Bookshop After Rain](The%20Bookshop%20After%20Rain/index.html) is a paper diorama from *A Dry Place*. The [printable PDF](The%20Bookshop%20After%20Rain/The%20Bookshop%20After%20Rain.pdf) includes a one-sheet template and a guide.
